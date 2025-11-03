@@ -308,7 +308,7 @@ def main(m, delta, alpha, beta, dF_list, lambda_w, lr, sample_num, seed, max_res
     return e_g_list, d_g_list, acc_list
 
 
-def plot_results(dF_list, e_g_list, d_g_list, acc_list):
+def plot_results(dF_list, e_g_list, d_g_list, acc_list, save_path=None):
     plt.figure(figsize=(15, 4))
 
     plt.subplot(1, 3, 1)
@@ -327,8 +327,12 @@ def plot_results(dF_list, e_g_list, d_g_list, acc_list):
     plt.ylabel('Accuracy')
 
     plt.tight_layout()
-    plt.show()
 
+    if save_path:
+        plt.savefig(save_path, dpi=300, bbox_inches='tight')
+        print(f"Figure saved to: {save_path}")
+    else:
+        plt.show()
 
 if __name__ == "__main__":
     m = 0.5
@@ -338,12 +342,16 @@ if __name__ == "__main__":
     dF_list = np.linspace(0.1, 1, 10)
     lambda_w = 0.01
     lr = 0.1
-    sample_num = 200
+    #sample_num = 200
     seed = 42
     max_restart = 5
     verbose = False
     repeat = 5
     M_threshold = 1e-3
 
-    e_g_list, d_g_list, acc_list = main(m, delta, alpha, beta, dF_list, lambda_w, lr, sample_num, seed, max_restart, verbose, repeat, M_threshold)
-    plot_results(dF_list, e_g_list, d_g_list, acc_list)
+    sample_num = 600
+
+    for loop in range(10):
+        seed = 42 + loop * 10
+        e_g_list, d_g_list, acc_list = main(m, delta, alpha, beta, dF_list, lambda_w, lr, sample_num, seed, max_restart, verbose, repeat, M_threshold)
+        plot_results(dF_list, e_g_list, d_g_list, acc_list, save_path=f"./sample{sample_num}_loop{loop}.png")
