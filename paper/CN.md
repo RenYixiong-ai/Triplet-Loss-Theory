@@ -3,6 +3,8 @@
 2. 重新绘制Triplet Loss的图片
 3. Replica method部分中 **引入序参量$M,q,Q$与其对偶序参量$\hat M, \hat q,\hat Q$** 逻辑能不能通顺。
 4. Replica method部分更多的物理解释。
+   
+
 # Introduction
 
 > 通过描述现在面临的困难，提出解决方案——Metric Learning（ML），然后介绍ML核心思想。介绍现有ML方法的理论分析，接下来说明副本方法已经广泛的用于分析神经网络。通过副本方法，得出ML通过距离(margin)分离类间距离背后的机制机理。
@@ -20,7 +22,7 @@ $$\mathcal{L} = \sum_{\{x_a, x_p, x_n\}}\operatorname{ReLU}\big( d\left(f(x_a), 
 其中$f(\cdot)$ 是特征提取/嵌入网络；$d(\cdot,\cdot)$ 为距离度量（常用欧氏距离或余弦相似度）；$d_f$ 是间隔（margin），用于确保“正样本比负样本更近且至少相差 $d_f$”；$\operatorname{ReLU}(z)=\max(0,z)$ 实现铰链式惩罚，只有当约束被违反时才产生损失；$w$ 表示网络参数；$\frac{\lambda}{2}\lVert w\rVert^2$ 为 (L_2) 正则项，用以控制模型复杂度、抑制过拟合；$\lambda>0$ 为正则强度超参数。当$\operatorname{ReLU}$项为零时，表示三元约束已满足，无需进一步惩罚。
 
 这种三元相对距离的优化方式，使监督信号不仅作用于类别决策边界，更直接塑形隐藏层的几何结构：促进类内紧凑与类间分离同时成立，提高跨域与长尾场景的判别稳健性，并在检索、重识别、人脸识别等依赖嵌入质量的任务中展现出更好的泛化与可迁移性。
-‵‵
+
 ![](./TL.png)
 ```图一：Triplet Loss示意图。```
 
@@ -142,9 +144,17 @@ $$
 在$sigma=4$的情况下，得到正确率随$dF$变化的图像，
 ![](./accuracy_vs_dF_sigma_fixed.png)
 
+通过副本方法得到泛化误差随$dF$变化的曲线：
+![](./triplet_loss_plot.png)
+
 以及$sigma，dF$关于正确率的相图
 ![](./grid_search_results.png)
 
+在MNIST数据集合上进行实验（这里应该有一个表格），得到如下的结果：
+
+![](./MNIST.png)
+![](./MNIST_D_inter.png)
+![](./MNIST_D_intra.png)
 
 
 
