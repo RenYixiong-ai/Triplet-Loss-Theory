@@ -335,13 +335,13 @@ def plot_results(dF_list, e_g_list, d_g_list, acc_list, save_path=None):
         plt.show()
 
 if __name__ == "__main__":
-    m = 0.5
-    delta = 1.0
-    alpha = 2.0
-    beta = 10.0
-    dF_list = np.linspace(0.1, 1, 10)
-    lambda_w = 0.01
-    lr = 0.1
+    m = 1.0
+    delta = 0.5
+    alpha = 2.5
+    beta = 20.0
+    dF_list = np.linspace(0.1, 5.0, 20)
+    lambda_w = 0.05
+    lr = 0.01
     #sample_num = 200
     seed = 42
     max_restart = 5
