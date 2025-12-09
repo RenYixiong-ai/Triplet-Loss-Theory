@@ -46,7 +46,27 @@ class Triplet_datasets(Dataset):
 
     def __len__(self):
         return len(self.dataset)
-    
+
+# ==============================
+# 针对 ImageFolder 数据集的包装类
+# ==============================
+class FolderDatasetWrapper(Dataset):
+    def __init__(self, imagefolder):
+        self.imagefolder = imagefolder
+
+        # data = list of image paths
+        self.data = [path for path, _ in imagefolder.samples]
+
+        # targets = list of labels
+        self.targets = [label for _, label in imagefolder.samples]
+
+    def __getitem__(self, idx):
+        # 调 ImageFolder 的 __getitem__
+        return self.imagefolder[idx]
+
+    def __len__(self):
+        return len(self.imagefolder)
+     
 # ==============================
 # Triplet Loss with margin = dF
 # ==============================

@@ -3,6 +3,8 @@ import json
 import hashlib
 import itertools
 from multiprocessing import Pool
+from multiprocessing import Process
+import time
 from functools import partial
 import torch.multiprocessing as mp
 
@@ -12,6 +14,7 @@ from torchvision import datasets, transforms
 import torch.optim as optim
 import torch.nn as nn
 import torch.nn.functional as F
+from torchvision.datasets import ImageFolder
 
 import random
 from tqdm import tqdm
@@ -37,7 +40,8 @@ def main(
     lr=1e-3,
     max_samples_per_class=1000,
     data_root="./data",
-    save_root="/data/MFL/runs"
+    save_root="/data/MFL/runs",
+    datatype="MNIST"
 ):
     # ========= 参数打包并哈希化 =========
     args = dict(
@@ -50,7 +54,7 @@ def main(
         max_samples_per_class=max_samples_per_class
     )
     hash_str = get_hash_from_args(args)
-    save_path = os.path.join(save_root, hash_str)
+    save_path = os.path.join(os.path.join(save_root, datatype), hash_str)
     os.makedirs(save_path, exist_ok=True)
     print(f"[INFO] Save path created: {save_path}")
 
@@ -60,8 +64,22 @@ def main(
         transforms.Normalize((0.1307,), (0.3081,))
     ])
 
-    train_dataset_raw = datasets.MNIST(root=data_root, train=True, download=True, transform=transform)
-    test_dataset_raw  = datasets.MNIST(root=data_root, train=False, download=True, transform=transform)
+    if datatype == "MNIST":
+        train_dataset_raw = datasets.MNIST(root=data_root, train=True, download=True, transform=transform)
+        test_dataset_raw  = datasets.MNIST(root=data_root, train=False, download=True, transform=transform)
+    elif datatype == "FashionMNIST":
+        train_dataset_raw = datasets.FashionMNIST(root=data_root, train=True, download=True, transform=transform)
+        test_dataset_raw = datasets.FashionMNIST(root=data_root, train=False, download=True, transform=transform)
+    elif datatype == "CIFAR10_mnist_style":
+        transform = transforms.Compose([
+            transforms.Grayscale(num_output_channels=1),  # 强制为单通道
+            transforms.ToTensor(),  # 会转为 [1, 28, 28]
+        ])
+
+        train_folder = ImageFolder(os.path.join(data_root, "cifar10_mnist_style/train"), transform=transform)
+        test_folder = ImageFolder(os.path.join(data_root, "cifar10_mnist_style/test"), transform=transform)
+        train_dataset_raw = FolderDatasetWrapper(train_folder)
+        test_dataset_raw = FolderDatasetWrapper(test_folder)
 
     train_dataset = Triplet_datasets(train_dataset_raw)
     test_dataset  = Triplet_datasets(test_dataset_raw)
@@ -136,10 +154,8 @@ def main(
     return results
 
 def run_experiment(args, gpu_id):
-    """单个实验运行函数：设置 GPU 环境变量并执行 main()"""
-    torch.cuda.set_device(gpu_id)
-
-    print(f"[PID {os.getpid()}] Running on GPU {gpu_id} with params: {args}")
+    os.environ["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
+    print(f"[PID {os.getpid()}] Visible GPU = {gpu_id}, params = {args}")
 
     device = torch.device(f"cuda:{gpu_id}" if torch.cuda.is_available() else "cpu")
     args["device"] = device
@@ -148,13 +164,22 @@ def run_experiment(args, gpu_id):
 if __name__ == "__main__":
     # ======== 定义搜索空间 ========
     param_grid = {
-        "num_epochs": [10, 20, 40],
-        "distance_fn": ["cosine", "euclidean"],
-        "batch_size": [64, 128],
+        # "num_epochs": [10, 20, 40],
+        # "distance_fn": ["cosine", "euclidean"],
+        # "batch_size": [64, 128],
+        # "dF": np.round(np.arange(0.1, 5.1, 0.1), 2).tolist(),  
+        # "embedding_dim": [32, 64, 128],
+        # "lr": [1e-3],
+        # "max_samples_per_class": [1000],
+        "num_epochs": [50],
+        "distance_fn": ["euclidean"],
+        "batch_size": [64],
         "dF": np.round(np.arange(0.1, 5.1, 0.1), 2).tolist(),  
-        "embedding_dim": [32, 64, 128],
-        "lr": [1e-3],
+        "embedding_dim": [64],
+        "lr": [0.001],
         "max_samples_per_class": [1000],
+        "datatype": ["CIFAR10_mnist_style"],
+        "save_root": ["./runs/CIFAR10_mnist_style"],
     }
     mp.set_start_method("spawn", force=True)
 
@@ -171,20 +196,30 @@ if __name__ == "__main__":
 
     # ======== 分配 GPU 给每个实验 ========
     gpu_assignments = [i % max(1, num_gpus) for i in range(len(param_combinations))]
+    print("GPU count=", num_gpus)
+    print(gpu_assignments)
 
     # ======== 启动并行任务 ========
-    n_jobs = min(len(param_combinations), 20)
+    n_jobs = min(len(param_combinations), 10)
     print(f"[INFO] Launching {n_jobs} parallel processes")
+    processes = []
+    for args, gpu_id in zip(param_combinations, gpu_assignments):
+        
+        # 如果当前运行的进程数达到上限 → 等待其中一个结束
+        while len(processes) >= n_jobs:
+            for p in processes:
+                if not p.is_alive():   # 发现有进程结束
+                    p.join()
+                    processes.remove(p)
+            time.sleep(0.1)  # 避免忙等
 
-    with Pool(processes=n_jobs) as pool:
-        results = pool.starmap(run_experiment, zip(param_combinations, gpu_assignments))
+        # 创建并启动新进程
+        p = Process(target=run_experiment, args=(args, gpu_id))
+        p.start()
+        processes.append(p)
 
-    # ======== 汇总结果 ========
-    for i, res in enumerate(results):
-        print(f"\n=== Experiment {i+1} Results ===")
-        print(f"Params: {res['args']}")
-        print(f"KNN Acc: {res['knn_acc']:.2f}% | "
-              f"Final Acc: {res['final_acc']:.2f}% | "
-              f"D_intra: {res['D_intra']:.4f} | "
-              f"D_inter: {res['D_inter']:.4f}")
+    # 等全部任务结束
+    for p in processes:
+        p.join()
+
 
