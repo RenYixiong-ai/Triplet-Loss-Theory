@@ -80,6 +80,12 @@ def main(
         test_folder = ImageFolder(os.path.join(data_root, "cifar10_mnist_style/test"), transform=transform)
         train_dataset_raw = FolderDatasetWrapper(train_folder)
         test_dataset_raw = FolderDatasetWrapper(test_folder)
+    elif datatype == "CIFAR10":
+        transform = transforms.Compose([
+            transforms.ToTensor(),  # 会转为 [3, 32, 32]
+        ])
+        train_dataset_raw = datasets.CIFAR10(root=data_root, train=True, download=True, transform=transform)
+        test_dataset_raw = datasets.CIFAR10(root=data_root, train=False, download=True, transform=transform)
 
     train_dataset = Triplet_datasets(train_dataset_raw)
     test_dataset  = Triplet_datasets(test_dataset_raw)
@@ -88,10 +94,29 @@ def main(
     test_loader  = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
 
     # ========= 模型与损失 =========
-    model = MLPEmbeddingNet(embedding_dim=embedding_dim).to(device)
+    if datatype == "CIFAR10":
+        model = LightCNN(embedding_dim=embedding_dim).to(device)
+        optimizer = torch.optim.SGD(
+            model.parameters(),
+            lr=0.1,
+            momentum=0.9,
+            weight_decay=5e-4
+        )
+        scheduler = torch.optim.lr_scheduler.MultiStepLR(
+            optimizer,
+            milestones=[60, 120],
+            gamma=0.1
+        )
+    else:
+        model = MLPEmbeddingNet(embedding_dim=embedding_dim).to(device)
+        optimizer = optim.Adam(model.parameters(), lr=1e-3)
+
     loss_fn = TripletLoss(dF=dF, distance_fn=distance_fn)
-    optimizer = optim.Adam(model.parameters(), lr=1e-3)
-    
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(
+        optimizer,
+        milestones=[60, 120],
+        gamma=0.1
+    )
     # ========= Triplet 网络训练 =========
     for epoch in range(1, num_epochs + 1):
         model.train()
@@ -109,6 +134,8 @@ def main(
             optimizer.step()
             total_loss += loss.item()
 
+        scheduler.step()
+
         avg_loss = total_loss / len(train_loader)
         print(f"Epoch {epoch}/{num_epochs}, Average Loss = {avg_loss:.4f}")
 
@@ -121,7 +148,7 @@ def main(
         test_loader=test_loader,
         device=device,
         lr=1e-3,
-        num_epochs=num_epochs
+        num_epochs=np.min([15, num_epochs])
     )
 
     # ========= 计算结果指标 =========
@@ -171,15 +198,15 @@ if __name__ == "__main__":
         # "embedding_dim": [32, 64, 128],
         # "lr": [1e-3],
         # "max_samples_per_class": [1000],
-        "num_epochs": [50],
+        "num_epochs": [200],
         "distance_fn": ["euclidean"],
         "batch_size": [64],
-        "dF": np.round(np.arange(0.1, 5.1, 0.1), 2).tolist(),  
+        "dF": np.round(np.arange(0.1, 2.2, 0.1), 2).tolist(),  
         "embedding_dim": [64],
         "lr": [0.001],
         "max_samples_per_class": [1000],
-        "datatype": ["CIFAR10_mnist_style"],
-        "save_root": ["./runs/CIFAR10_mnist_style"],
+        "datatype": ["CIFAR10"],
+        "save_root": ["./runs/CIFAR10"],
     }
     mp.set_start_method("spawn", force=True)
 

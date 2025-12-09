@@ -35,3 +35,58 @@ class ReadoutHead(nn.Module):
 
     def forward(self, x):
         return self.fc(x)
+
+class CIFAR10_CNN(nn.Module):
+    def __init__(self, embedding_dim=64):
+        super(CIFAR10_CNN, self).__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(3, 6,5),
+            nn.ReLU(),
+            nn.MaxPool2d(2, 2),
+            nn.Conv2d(6, 16, 5),
+            nn.ReLU(),
+            nn.MaxPool2d(2, 2),
+            nn.Flatten(),
+            nn.Linear(16 * 5 * 5, embedding_dim),
+            nn.ReLU()
+        )
+
+    def forward(self, x):
+        x = self.net(x)
+        return x
+    
+
+class LightCNN(nn.Module):
+    def __init__(self, embedding_dim=64):
+        super(LightCNN, self).__init__()
+
+        def block(in_c, out_c):
+            return nn.Sequential(
+                nn.Conv2d(in_c, out_c, 3, padding=1),
+                nn.BatchNorm2d(out_c),
+                nn.ReLU(inplace=True),
+                nn.Conv2d(out_c, out_c, 3, padding=1),
+                nn.BatchNorm2d(out_c),
+                nn.ReLU(inplace=True),
+            )
+
+        self.features = nn.Sequential(
+            block(3, 32),
+            nn.MaxPool2d(2),  # 32 → 16
+
+            block(32, 64),
+            nn.MaxPool2d(2),  # 16 → 8
+
+            block(64, 128),
+            nn.MaxPool2d(2),  # 8 → 4
+        )
+
+        self.classifier = nn.Linear(128, embedding_dim)
+
+    def forward(self, x):
+        x = self.features(x)        # [B,128,4,4]
+        x = F.adaptive_avg_pool2d(x, 1)  # [B,128,1,1]
+        x = x.view(x.size(0), -1)   # [B,128]
+        x = self.classifier(x)
+        x = F.normalize(x, p=2, dim=1)
+        return x
