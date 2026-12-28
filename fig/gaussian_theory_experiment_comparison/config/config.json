@@ -1,0 +1,57 @@
+{
+  "m": 1.0,
+  "lam": 0.8,
+  "tau": 0.25,
+  "reference_beta": 20.0,
+  "alphas": [
+    0.3,
+    1.2
+  ],
+  "deltas": [
+    0.3,
+    0.6
+  ],
+  "Ns": [
+    100,
+    200,
+    500
+  ],
+  "dF_values": [
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5
+  ],
+  "repeats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "test_per_class": 10000,
+  "adam_lr": 0.001,
+  "adam_beta1": 0.9,
+  "adam_beta2": 0.999,
+  "adam_eps": 1e-08,
+  "adam_steps": 20000,
+  "lbfgs_maxiter": 2000,
+  "lbfgs_ftol": 1e-14,
+  "lbfgs_gtol": 1e-10,
+  "grad_tol": 1e-06,
+  "obj_window": 50,
+  "obj_tol": 1e-09,
+  "init_scale": 1.0,
+  "note": "frozen after pilot: float64, full-batch Adam(lr=1e-3) + L-BFGS-B; beta=20 is the theory benchmark only, not an optimizer parameter; device=CPU (no CUDA available)"
+}

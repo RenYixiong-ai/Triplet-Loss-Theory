@@ -1,0 +1,165 @@
+{
+  "created": "2026-09-21",
+  "task": "Low-accuracy extension: the same beta-convergence protocol at eight parameter points whose beta = 20 clean accuracy is close to 0.5, 0.6, 0.7 and 0.8 (two points per target)",
+  "authority": "same as config.json (publication/physica_a_submission/main.tex, Eqs. zeroT_scaling .. zeroT_saddle) and PLAN.md of this directory",
+  "fixed": {
+    "alpha": 0.3,
+    "m": 1.0,
+    "lam": 0.8,
+    "tau": 0.25
+  },
+  "points": [
+    {
+      "id": "A08a",
+      "delta": 0.7,
+      "dF": 2.0,
+      "target_accuracy": 0.8,
+      "acc_beta20_previous_data": 0.827201
+    },
+    {
+      "id": "A08b",
+      "delta": 0.75,
+      "dF": 2.0,
+      "target_accuracy": 0.8,
+      "acc_beta20_previous_data": 0.792195
+    },
+    {
+      "id": "A07a",
+      "delta": 0.85,
+      "dF": 2.0,
+      "target_accuracy": 0.7,
+      "acc_beta20_previous_data": 0.722823
+    },
+    {
+      "id": "A07b",
+      "delta": 0.9,
+      "dF": 2.0,
+      "target_accuracy": 0.7,
+      "acc_beta20_previous_data": 0.687713
+    },
+    {
+      "id": "A06a",
+      "delta": 0.95,
+      "dF": 2.0,
+      "target_accuracy": 0.6,
+      "acc_beta20_previous_data": 0.639228
+    },
+    {
+      "id": "A06b",
+      "delta": 1.0,
+      "dF": 2.0,
+      "target_accuracy": 0.6,
+      "acc_beta20_previous_data": 0.595531
+    },
+    {
+      "id": "A05a",
+      "delta": 1.2,
+      "dF": 2.0,
+      "target_accuracy": 0.5,
+      "acc_beta20_previous_data": 0.521739
+    },
+    {
+      "id": "A05b",
+      "delta": 1.3,
+      "dF": 2.0,
+      "target_accuracy": 0.5,
+      "acc_beta20_previous_data": 0.517194
+    }
+  ],
+  "point_selection": {
+    "rule": "dF is held at 2.0 (identical to the main figure) so that only Delta changes; for each target accuracy the two grid values of Delta whose beta = 20 clean accuracy in fig/rs_alpha_0p3/data/rs_alpha_0p3_scan_final.npz bracket (or approach) the target most tightly are used",
+    "achieved_accuracy": "0.827 and 0.792 for target 0.8; 0.723 and 0.688 for 0.7; 0.639 and 0.596 for 0.6; 0.522 and 0.517 for 0.5",
+    "floor_at_dF_2": "the clean accuracy at dF = 2 is bounded below by about 0.514 (Delta = 1.5) because M -> 0 drives the accuracy to the paramagnetic value 0.5 only asymptotically; the two 0.5-target points are therefore the closest achievable at this dF, and the M = 0 branch (accuracy exactly 0.5) is reported separately by the M = 0 survey",
+    "caveat": "these points lie in the region where fig/rs_alpha_0p3/logs/quadrature_convergence.md already flagged the tensor-product Gauss-Hermite rule as order-sensitive; the integral-precision ladder of this run decides per point whether a value may be quoted, and points that fail are marked unresolved in the figure instead of being smoothed"
+  },
+  "betas": [
+    5.0,
+    10.0,
+    20.0,
+    40.0,
+    80.0
+  ],
+  "beta_report": 20.0,
+  "n_restarts": 20,
+  "restart_subset": [
+    0,
+    2,
+    4,
+    6,
+    9,
+    12,
+    16,
+    19
+  ],
+  "restart_subset_reason": "the ensemble is the first twenty members of the SAME seed-recorded set as the main study; this extension uses eight of them (two weak-alignment, one strong-alignment, five generic) because a single solve at these points costs 10-20 times more than at the main points (many more fixed-point iterations and inner minimiser backtracking).  The reduced count still detects branch multiplicity: three restarts at A07b/beta=20 already split into two distinct accepted roots.",
+  "restart_seed": 20260921,
+  "restart_distribution": {
+    "base_variables": "(M0, q_inter0, chi0); the self-overlap at the reference beta is q_self0 = q_inter0 + chi0/5",
+    "weak_alignment_block": "restart_id 0-3: M0 ~ U(0.005, 0.05)",
+    "strong_alignment_block": "restart_id 4-5: M0 ~ U(0.90, 1.20)",
+    "generic_block": "restart_id 6-19: M0 ~ U(0.05, 0.90)",
+    "q_inter0": "U(M0^2 + 0.02, 1.6)",
+    "chi0": "U(0.15, 2.5)",
+    "note": "the SAME base triple is used at every beta, exactly as in config.json"
+  },
+  "solver": {
+    "tol": 1e-11,
+    "max_iter": 800,
+    "damping": 0.5,
+    "anderson": 5,
+    "tol_iter": 1e-06,
+    "root_polish": true,
+    "root_warmup": 30,
+    "root_maxfev": 80,
+    "acceptance_res_final_max": 1e-10,
+    "acceptance_constraints": "Q >= q >= M^2 and chi > 0, all finite"
+  },
+  "production_quadrature": {
+    "n_v": 10,
+    "n_u": 8
+  },
+  "production_zeroT": {
+    "n_gh": 10
+  },
+  "precision": {
+    "betas": [
+      5.0,
+      20.0,
+      80.0
+    ],
+    "finite_ladder": [
+      [
+        6,
+        6
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        6
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        12,
+        8
+      ]
+    ],
+    "zeroT_ladder": [
+      6,
+      8,
+      10
+    ],
+    "anchor_restart": 6,
+    "order_stability_tol": 0.001,
+    "note": "the ladder is extended beyond the main figure's (10,8) top rung to n_v = 12 so that the drift of these order-sensitive points is measured rather than assumed; n_v = 14 was dropped after a timing check because the low-accuracy points need 10-20x more map evaluations per solve"
+  }
+}

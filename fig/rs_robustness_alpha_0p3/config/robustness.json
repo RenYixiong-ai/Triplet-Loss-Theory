@@ -1,0 +1,35 @@
+{
+  "alpha": 0.3,
+  "Delta": 0.6,
+  "beta": 20.0,
+  "tau": 0.25,
+  "m": 1.0,
+  "lambda": 0.8,
+  "dF_min": 0.0,
+  "dF_max": 4.5,
+  "dF_n": 91,
+  "sigma_min": 0.0,
+  "sigma_max": 1.5,
+  "sigma_n": 151,
+  "eps_min": 0.0,
+  "eps_max": 1.5,
+  "eps_n": 151,
+  "quad_nv": 10,
+  "quad_nu": 5,
+  "tol": 1e-11,
+  "max_iter": 500,
+  "n_workers": 12,
+  "seed": 20260920,
+  "acc_contours": [
+    0.85,
+    0.75
+  ],
+  "fgsm_reversal": 0.5,
+  "source_hash": "3656d8bb22e8c30a3afdee496c5fb247e01228725990bd7920f08e1d95e19b04",
+  "moment_gh_orders": [
+    64,
+    128,
+    256
+  ],
+  "moment_tol_Dpm2": 1e-06
+}

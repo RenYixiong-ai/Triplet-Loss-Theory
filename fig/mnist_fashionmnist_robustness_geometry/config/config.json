@@ -1,0 +1,126 @@
+{
+  "task": "mnist_fashionmnist_robustness_geometry",
+  "datasets": [
+    "MNIST",
+    "FashionMNIST"
+  ],
+  "margin_grid": [
+    0,
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    3.5,
+    4,
+    4.5
+  ],
+  "repeats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "n_repeats": 10,
+  "sigma_image": 0.2,
+  "eps_image": 0.2,
+  "K_gaussian": 5,
+  "model": {
+    "input_dim": 784,
+    "hidden_dim": 256,
+    "embedding_dim": 64,
+    "activation": "relu",
+    "bias": true,
+    "normalize": "l2",
+    "normalize_eps": 1e-12
+  },
+  "loss": {
+    "type": "squared_distance_smooth_hinge",
+    "tau": 0.25,
+    "formula": "mean[ tau * softplus( (d_plus - d_minus + dF)/tau ) ]",
+    "d_plus": "||f(x_a)-f(x_p)||^2",
+    "d_minus": "||f(x_a)-f(x_n)||^2"
+  },
+  "training": {
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch_size": 256,
+    "epochs": 50,
+    "weight_decay": 0,
+    "scheduler": "none",
+    "triplet_sampling": "per-epoch anchor iteration; positive same-class != anchor; negative uniform class from other 9 then uniform sample; resample every epoch; no hard-negative mining",
+    "use_last_epoch": true
+  },
+  "classifier": {
+    "type": "linear",
+    "input_dim": 64,
+    "num_classes": 10,
+    "bias": true,
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch_size": 256,
+    "epochs": 100,
+    "weight_decay": 0,
+    "frozen_encoder": true,
+    "loss": "cross_entropy"
+  },
+  "perturbation": {
+    "gaussian": {
+      "sigma_image": 0.2,
+      "clip": [
+        0,
+        1
+      ],
+      "K": 5,
+      "note": "per-pixel pre-clip std in [0,1] pixel units; K noise realisations averaged within each model"
+    },
+    "fgsm": {
+      "eps_image": 0.2,
+      "clip": [
+        0,
+        1
+      ],
+      "targeted": false,
+      "steps": 1,
+      "random_start": false,
+      "loss": "cross_entropy_true_label",
+      "note": "single-step white-box; full backprop to input through flatten/encoder/normalization/classifier"
+    }
+  },
+  "metrics": {
+    "distance_space": "final_64d_l2_normalized_embedding",
+    "distance_type": "mean_squared_distance",
+    "grouping": "true_labels",
+    "intra_class_weight": "equal_10_classes",
+    "inter_class_weight": "equal_45_unordered_pairs",
+    "exclude_self_pairs": true,
+    "float64_accumulation": true
+  },
+  "theory": {
+    "reference_beta": 20,
+    "tau": 0.25,
+    "m": 1,
+    "lambda": 0.8,
+    "alpha": 0.3,
+    "delta_sections": [
+      0.3,
+      0.6
+    ],
+    "note": "binary Gaussian model finite-T RS reference only; not a parameter mapping for image data"
+  },
+  "environment": {
+    "conda_env": "normal",
+    "device": "cuda",
+    "dtype_training": "float32",
+    "dtype_distance_accumulation": "float64",
+    "no_mixed_precision": true
+  },
+  "seed_base": "mnist_fashionmnist_robustness_geometry_v1"
+}

@@ -1,0 +1,91 @@
+{
+  "task": "finite-temperature AT stability, five constraint densities",
+  "created": "2026-09-21",
+  "model": "triplet-loss perceptron, finite-beta RS saddle + AT replicon",
+  "fixed_parameters": {
+    "m": 1.0,
+    "beta": 20.0,
+    "tau": 0.25,
+    "lambda": 0.8,
+    "note": "m=1, lambda=0.8 per publication/supplement/supplement_en.tex 'We set m=1, beta=20, lambda=0.8, tau=0.25'"
+  },
+  "alphas": [
+    0.3,
+    0.6,
+    0.9,
+    1.2,
+    1.5,
+    1.8
+  ],
+  "note": "alphas 0.3..1.5 are the five densities of PLAN.md; alpha=1.8 was added 2026-09-21 by explicit user request to fill the sixth panel of the 2x3 figure.",
+  "scan_coordinates": {
+    "dF": {
+      "min": 0.0,
+      "max": 4.5,
+      "n": 46,
+      "step": 0.1
+    },
+    "Delta": {
+      "min": 0.1,
+      "max": 1.5,
+      "n": 29,
+      "step": 0.05
+    }
+  },
+  "coarse_grid": {
+    "dF": {
+      "min": 0.0,
+      "max": 4.5,
+      "n": 10
+    },
+    "Delta": {
+      "min": 0.1,
+      "max": 1.5,
+      "n": 6
+    }
+  },
+  "pilot_points": {
+    "dF": [
+      0.5,
+      2.0,
+      4.0
+    ],
+    "Delta": [
+      0.3,
+      0.9
+    ],
+    "alphas": [
+      0.3,
+      0.6,
+      0.9,
+      1.2,
+      1.5
+    ]
+  },
+  "solver": {
+    "source": "scripts/rs_core.py (local copy)",
+    "ultimate_source": "theory_reinforcement/code/rs_core.py (md5 89ebe7b295300d3df3a44702971c6fd4)",
+    "copied_from": "fig/rs_alpha_0p3/scripts/rs_core.py (md5 9d6059ee16099ed7f5b07919e207e306)",
+    "method": "Laplace-matched Gauss-Hermite quadrature; damped fixed point + Anderson acceleration; dF-ascending continuation",
+    "n_v": 9,
+    "n_u": 4,
+    "tolerance": 1e-11,
+    "acceptance_residual": 1e-10,
+    "max_iter": 500,
+    "workers": 12,
+    "branch_rule": "M >= 0 directed branch; multistart fallback only when primary lands on trivial (|M|<=1e-6) or fails; continuation along dF ascending for each (alpha, Delta) line"
+  },
+  "notation_mapping": {
+    "rs_core_q": "self-overlap (main.tex Q)",
+    "rs_core_Q": "inter-replica overlap (main.tex q)",
+    "rs_core_delta": "main.tex Delta",
+    "data_files_use_main_tex_convention": true
+  },
+  "at_formula": {
+    "C_ij": "beta^2 (<H_i H_j> - <H_i><H_j>) - beta <H_ij>",
+    "K_AT": "E_v[ sum_{i,j=1}^3 C_ij^2 ]  (full 3x3 matrix including off-diagonal)",
+    "lambda_AT": "A^2 - alpha Delta^4 K_AT",
+    "stable": "lambda_AT > 0 (local replicon stable)",
+    "unstable": "lambda_AT < 0 (local replicon unstable)"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "created": "2026-09-21",
+  "task": "RS order parameters M, Q, q versus beta against an independently solved zero-temperature reference, with initialisation sensitivity",
+  "authority": "publication/physica_a_submission/main.tex (Eqs. zeroT_scaling .. zeroT_saddle), read 2026-09-21; PLAN.md of this directory",
+  "fixed": {
+    "alpha": 0.3,
+    "m": 1.0,
+    "lam": 0.8,
+    "tau": 0.25
+  },
+  "points": [
+    {
+      "id": "P_hi",
+      "delta": 0.3,
+      "dF": 2.0,
+      "role": "high-accuracy point (top row)",
+      "acc_beta20_previous_data": 0.998397373,
+      "source": "fig/rs_alpha_0p3/data/rs_alpha_0p3_scan_final.npz at (Delta,dF)=(0.30,2.0), beta=20"
+    },
+    {
+      "id": "P_lo",
+      "delta": 0.5,
+      "dF": 2.0,
+      "role": "lower-accuracy point (bottom row)",
+      "acc_beta20_previous_data": 0.942733999,
+      "source": "fig/rs_alpha_0p3/data/rs_alpha_0p3_scan_final.npz at (Delta,dF)=(0.50,2.0), beta=20"
+    }
+  ],
+  "point_selection": {
+    "same_dF": "dF = 2.0 for both rows so that the Delta (noise) change is the only difference",
+    "candidate_set": "Delta in {0.3, 0.4, 0.5, 0.6, 0.9} at dF = 2.0, alpha = 0.3, tau = 0.25",
+    "rule_fixed_before_the_beta_scan": "keep the largest Delta whose solution passes BOTH (a) the quadrature-order criterion of PLAN 5.1 (worst |O_high-O_prev|/(1+|O_high|) <= 1e-3 over M,Q,q,chi for beta = 5, 20, 80) and (b) branch-identity robustness (a cold-started solve at the top ladder order must reproduce the warm-tracked solution to <= 1e-9 in M)",
+    "verdicts": {
+      "Delta=0.30": "PASS (worst 8.4e-06; cold vs warm 1e-12)",
+      "Delta=0.50": "PASS (worst 4.0e-05; cold vs warm 2e-12)",
+      "Delta=0.60": "FAIL on (b): at beta=20 the cold-started solve lands on a second state of the discretised map (M=0.537894 vs 0.537412, i.e. 3.1e-04 apart, both with tiny residual under their own inner state); worst quadrature change 4.4e-04 is also 10x larger than at Delta=0.5",
+      "Delta=0.90": "FAIL on (a): the order parameter drifts monotonically with the v-order (M=0.4009, 0.3195, 0.2867, 0.2627, 0.2435 for n_v=4,6,8,10,12) and the stored beta=20 value is not even a fixed point of the (10,5) map (re-checked residual 1.5e-02).  Not interpretable as a physical divergence."
+    },
+    "consequence": "The bottom row is a lower-accuracy but numerically resolvable point (Acc(beta=20)=0.943 against 0.998); more strongly disordered points in this model could not be given trustworthy finite-beta values with the quadrature available here and are reported as unresolved rather than plotted."
+  },
+  "betas": [
+    5.0,
+    10.0,
+    20.0,
+    40.0,
+    80.0
+  ],
+  "beta_report": 20.0,
+  "n_restarts": 20,
+  "restart_seed": 20260921,
+  "restart_distribution": {
+    "base_variables": "(M0, q_inter0, chi0); the self-overlap at the reference beta is q_self0 = q_inter0 + chi0/5",
+    "weak_alignment_block": "restart_id 0-3: M0 ~ U(0.005, 0.05)",
+    "strong_alignment_block": "restart_id 4-5: M0 ~ U(0.90, 1.20)",
+    "generic_block": "restart_id 6-19: M0 ~ U(0.05, 0.90)",
+    "q_inter0": "U(M0^2 + 0.02, 1.6)",
+    "chi0": "U(0.15, 2.5)",
+    "note": "the SAME base triple is used at every beta; at beta the initial self-overlap is q_self0 - chi0/beta, so the initial state stays physical (q_self > q_inter > M0^2, chi > 0) for every scanned beta"
+  },
+  "solver": {
+    "tol": 1e-11,
+    "max_iter": 800,
+    "damping": 0.5,
+    "anderson": 5,
+    "tol_iter": 1e-06,
+    "acceptance_res_final_max": 1e-10,
+    "acceptance_constraints": "Q >= q >= M^2 and chi > 0, all finite"
+  },
+  "production_quadrature": {
+    "n_v": 10,
+    "n_u": 8,
+    "note": "top rung of the finite ladder, so the reported values are the order-stable ones"
+  },
+  "production_zeroT": {
+    "n_gh": 10,
+    "note": "top rung of the zero-T ladder"
+  },
+  "precision": {
+    "betas": [
+      5.0,
+      20.0,
+      80.0
+    ],
+    "finite_ladder": [
+      [
+        6,
+        6
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        6
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        10,
+        8
+      ]
+    ],
+    "zeroT_ladder": [
+      6,
+      8,
+      10
+    ],
+    "anchor_restart": 6,
+    "order_stability_tol": 0.001,
+    "note": "the ladder varies the outer (v) and inner (u) quadrature separately and is warm-tracked along one branch; a cold start at the top rung checks branch identity"
+  }
+}

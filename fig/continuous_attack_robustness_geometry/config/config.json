@@ -1,0 +1,370 @@
+{
+  "task": "continuous_attack_robustness_geometry",
+  "root_note": "continuous attack-strength sweep over frozen Gaussian and image triplet-loss models; reuses trained weights and RS theory from sibling tasks (see data/provenance).",
+  "environment": {
+    "python": "python",
+    "device": "cpu",
+    "dtype_gaussian": "float64",
+    "dtype_image": "float32",
+    "dtype_stats": "float64",
+    "no_mixed_precision": true,
+    "torch_threads": 12
+  },
+  "gaussian": {
+    "m": 1,
+    "lam": 0.8,
+    "tau": 0.25,
+    "reference_beta": 20,
+    "alphas": [
+      0.3,
+      1.2
+    ],
+    "deltas": [
+      0.3,
+      0.6
+    ],
+    "Ns": [
+      100,
+      200,
+      500
+    ],
+    "margins": [
+      0,
+      0.5,
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      4.5
+    ],
+    "repeats": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "test_per_class": 10000,
+    "fgsm_eps_grid": {
+      "start": 0,
+      "stop": 1.5,
+      "step": 0.025
+    },
+    "gaussian_sigma_grid": {
+      "start": 0,
+      "stop": 10.0,
+      "step": 0.025
+    },
+    "K_gaussian": 5,
+    "fgsm_direction": "delta_x = -y * eps * sign(w) / N",
+    "gaussian_direction": "delta_x = sigma * zeta / sqrt(N)",
+    "seed_base": "continuous_attack_robustness_geometry_gaussian_v1",
+    "test_seed_note": "reuse original test seed derive_seed('test', 0.0, Delta, N, repeat) from gaussian_theory_experiment_comparison so test set is shared across alpha",
+    "noise_seed_note": "base noise vectors zeta_k depend only on (Delta, N, repeat, k), shared across alpha/margin/strength",
+    "figureB": {
+      "t_grid": {
+        "start": 0,
+        "stop": 2,
+        "step": 0.05
+      },
+      "alphas": [
+        0.3,
+        1.2
+      ],
+      "Delta": 0.6,
+      "N": 500,
+      "margins": [
+        0,
+        0.5,
+        1.5,
+        2,
+        3,
+        3.5,
+        4.5
+      ],
+      "repeats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "note": "t = epsilon/epsilon_c per model; epsilon_c = m*M/R1; degenerate M<=0 or R1<=0 or eps_c<=0 kept raw and flagged NOT_APPLICABLE"
+    },
+    "pgd_check": {
+      "enabled": true,
+      "note": "independent PGD implementation check (no FGSM candidates); worst-case signed field vs FGSM",
+      "combos": "all 12 (alpha,Delta,N) combos",
+      "repeat": 0,
+      "margins": [
+        0,
+        2,
+        4.5
+      ],
+      "epsilons": [
+        0.1,
+        0.5,
+        1,
+        1.5
+      ],
+      "samples_per_class": 128,
+      "steps": 40,
+      "restarts": 5,
+      "step_size": "epsilon/(10*N)",
+      "loss": "softplus(-y*h)",
+      "clip_inputs": false
+    }
+  },
+  "image": {
+    "datasets": [
+      "MNIST",
+      "FashionMNIST"
+    ],
+    "margins": [
+      0,
+      0.5,
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      4.5
+    ],
+    "repeats": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "n_test": 10000,
+    "model": {
+      "input_dim": 784,
+      "hidden_dim": 256,
+      "embed_dim": 64,
+      "num_classes": 10,
+      "normalize_eps": 1e-12
+    },
+    "strength_grid": {
+      "start": 0,
+      "stop": 0.4,
+      "step": 0.02
+    },
+    "K_gaussian": 5,
+    "fgsm": {
+      "targeted": false,
+      "steps": 1,
+      "random_start": false,
+      "loss": "cross_entropy_true_label",
+      "clip": [
+        0,
+        1
+      ]
+    },
+    "pgd": {
+      "steps": 40,
+      "restarts": 5,
+      "step_size": "epsilon/10",
+      "random_init": "uniform(-eps,eps)",
+      "project": "L_inf ball intersect [0,1]",
+      "loss": "cross_entropy_true_label",
+      "include_candidates": [
+        "clean",
+        "fgsm",
+        "restart_step"
+      ]
+    },
+    "gaussian": {
+      "sigma_image": 0.2,
+      "clip": [
+        0,
+        1
+      ],
+      "K": 5,
+      "note": "reuse original noise_k seed from mnist_fashionmnist_robustness_geometry"
+    },
+    "seed_base": "mnist_fashionmnist_robustness_geometry_v1"
+  },
+  "pgd_sufficiency": {
+    "enabled": true,
+    "datasets": [
+      "MNIST",
+      "FashionMNIST"
+    ],
+    "repeats": [
+      0,
+      1,
+      2
+    ],
+    "margins": [
+      0,
+      2,
+      4.5
+    ],
+    "epsilons": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "samples_per_class": 100,
+    "n_points": 54,
+    "base": {
+      "steps": 40,
+      "restarts": 5,
+      "step_size": "epsilon/10"
+    },
+    "level1": {
+      "steps": 100,
+      "restarts": 10,
+      "step_size": "epsilon/25"
+    },
+    "level2": {
+      "steps": 200,
+      "restarts": 20,
+      "step_size": "epsilon/50"
+    },
+    "level3": {
+      "steps": 400,
+      "restarts": 20,
+      "step_size": "epsilon/100"
+    },
+    "threshold": 0.01,
+    "note": "escalate whole dataset if enhanced acc drops > 0.01 at any fixed point"
+  },
+  "noise_precision": {
+    "enabled": true,
+    "gaussian": {
+      "repeat": 0,
+      "margins": [
+        0,
+        2,
+        4.5
+      ],
+      "sigmas": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "K": 20,
+      "all_combos": true
+    },
+    "image": {
+      "repeat": 0,
+      "margins": [
+        0,
+        2,
+        4.5
+      ],
+      "sigmas": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "K": 20
+    },
+    "acc_threshold": 0.002,
+    "dist_threshold": 0.01,
+    "note": "if sd/sqrt(5) exceeds threshold -> escalate all margins/repeats/nonzero-sigma to K=20; then K=50 if sd/sqrt(20) exceeds"
+  },
+  "resolution": {
+    "enabled": true,
+    "acc_jump_threshold": 0.1,
+    "min_interval": 0.01,
+    "max_rounds": 1,
+    "note": "image basic grid midpoint insertion where adjacent model-mean Acc change > 0.10; union over margins"
+  },
+  "acceptance": {
+    "thresholds": {
+      "gaussian_clean_repro_atol": 1e-10,
+      "gaussian_MQ_atol": 1e-12,
+      "gaussian_MQ_rtol": 1e-10,
+      "image_repro_acc_atol": 0.0001,
+      "image_repro_dist_atol": 1e-05,
+      "zero_strength_image": 1e-07,
+      "zero_strength_gaussian": 1e-12,
+      "gaussian_alg_atol": 1e-10,
+      "gaussian_alg_rtol": 1e-09,
+      "finite_diff_rel": 0.02,
+      "distance_method_atol": 1e-10,
+      "quadrature_abs_atol": 1e-06,
+      "T02_acc_atol": 1e-10,
+      "T02_mu_atol": 1e-08,
+      "T02_gap_atol": 1e-08,
+      "T02_monotone_tol": 1e-12,
+      "RS_residual": 1e-08,
+      "A02_acc_diff": 0.01,
+      "A03_acc_sem": 0.002,
+      "A03_dist_sem": 0.01,
+      "R01_agg_atol": 1e-10,
+      "R02_rerun_atol": 1e-06,
+      "image_budget_l2": [
+        0,
+        1
+      ],
+      "image_budget_linf_tol": 1e-06,
+      "image_pixel_tol": 1e-07,
+      "gaussian_budget_per_coord": 1e-12
+    },
+    "statistical_audit": {
+      "acc_tol": "max(0.002, 5*sqrt(p*(1-p)/n))",
+      "dist_tol": "max(0.002, 5*SE)",
+      "bootstrap": 2000,
+      "fixed_seed": 20260925
+    }
+  },
+  "figures": {
+    "main": 9,
+    "gaussian_supplementary": 11,
+    "formats": [
+      "pdf",
+      "png"
+    ],
+    "png_dpi": 300,
+    "represent_margins": [
+      0,
+      0.5,
+      1.5,
+      2,
+      3,
+      3.5,
+      4.5
+    ],
+    "main_gaussian_params": {
+      "alpha": 0.3,
+      "Delta": 0.6,
+      "N": 500
+    }
+  },
+  "source_readonly": {
+    "gaussian_experiment_py": "../../gaussian_theory_experiment_comparison/scripts/experiment.py",
+    "gaussian_config": "../../gaussian_theory_experiment_comparison/config/config.json",
+    "gaussian_runs": "../../gaussian_theory_experiment_comparison/data/runs/",
+    "gaussian_theory_lines": "../../gaussian_theory_experiment_comparison/data/theory/theory_lines.npz",
+    "image_experiment_py": "../../mnist_fashionmnist_robustness_geometry/scripts/experiment.py",
+    "image_config": "../../mnist_fashionmnist_robustness_geometry/config/config.json",
+    "image_runs": "../../mnist_fashionmnist_robustness_geometry/data/runs/",
+    "image_datasets": "../../mnist_fashionmnist_robustness_geometry/data/datasets/",
+    "rs_scan": "../../rs_finite_temperature_at_stability/data/rs_finite_temperature_at_stability_scan.npz",
+    "rs_robustness_data": "../../rs_robustness_alpha_0p3/data/"
+  }
+}

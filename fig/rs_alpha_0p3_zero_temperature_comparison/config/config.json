@@ -1,0 +1,144 @@
+{
+  "task": "fig/rs_alpha_0p3_zero_temperature_comparison",
+  "purpose": "small-grid zero-temperature replication of ../rs_alpha_0p3/ compared with the existing beta=20 data",
+  "model": {
+    "alpha": 0.3,
+    "m": 1,
+    "lambda": 0.8,
+    "tau": 0.25,
+    "beta_finite_reference": 20,
+    "note": "tau fixed at 0.25 in BOTH the finite-T reference and the zero-T solve; the zero-T limit is beta->inf at fixed tau"
+  },
+  "grid": {
+    "Delta": [
+      0.1,
+      0.3,
+      0.6,
+      0.9,
+      1.2,
+      1.5
+    ],
+    "dF": [
+      0,
+      0.5,
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      4.5
+    ],
+    "n_points": 60,
+    "cross_sections": [
+      0.3,
+      0.6,
+      0.9
+    ],
+    "note": "PLAN Sec. 4.1 first-round grid; exact coordinate match against the finite-T CSV, no interpolation"
+  },
+  "trial_points": [
+    [
+      0.3,
+      0.5
+    ],
+    [
+      0.3,
+      2
+    ],
+    [
+      0.3,
+      4
+    ],
+    [
+      0.9,
+      0.5
+    ],
+    [
+      0.9,
+      2
+    ],
+    [
+      0.9,
+      4
+    ]
+  ],
+  "quadrature": {
+    "production": {
+      "kind": "sobol",
+      "n": 32768,
+      "seed": 20260921,
+      "note": "Sobol N=32768: termM spread 4.2e-3 over 3 scrambles with a converged inner search (tmp/diag9)"
+    },
+    "certification": [
+      {
+        "kind": "sobol",
+        "n": 32768,
+        "seed": 20260922
+      },
+      {
+        "kind": "sobol",
+        "n": 32768,
+        "seed": 20260923
+      },
+      {
+        "kind": "mc",
+        "n": 65536,
+        "seed": 11
+      }
+    ],
+    "policy": "node set frozen before the outer iteration (deterministic map, 1e-10 residual meaningful); quadrature error estimated from INDEPENDENT node sets, not from Gauss-Hermite order refinement, because the integrand is medial-axis kinked and GH does not converge (see tmp/diag5, logs/quadrature_diagnosis.md)",
+    "certification_note": "the production node set (sobol 32768 seed 20260921) is the fourth sample: analyze.py reuses the production row of the trial points instead of recomputing it, so certification costs 3 extra solves per point, not 4"
+  },
+  "inner": {
+    "n_random": 20,
+    "start_radii": [
+      0.5,
+      1,
+      2,
+      4
+    ],
+    "max_newton": 25,
+    "res_tol": 3e-08,
+    "curv_tol": -1e-10,
+    "env_seed": 0,
+    "note": "3 deterministic + 20 random starts on a radius ladder (0.5,1,2,4)*c; validated against the 35-start baseline in tmp/diag10 and against the reference multi-start in logs/envelope_validation.md"
+  },
+  "outer": {
+    "tol": 1e-10,
+    "max_iter": 200,
+    "damping": 1,
+    "anderson": 8,
+    "anderson_from": 0.05,
+    "eta_floor": 0.5,
+    "note": "residual recomputed at the FINAL returned state; damping allowed up to 1.0 with a 0.5 floor; Anderson(m=8) engaged once the residual is below 0.05"
+  },
+  "budget": {
+    "max_spatial_points": 90,
+    "first_round": 60,
+    "refine_reserved": 30
+  },
+  "acceptance": {
+    "residual_max": 1e-10,
+    "level_change_max": 0.001,
+    "note": "PLAN Sec. 5.1 / 5.3 numerical gates, not temperature-approximation gates"
+  },
+  "branch": {
+    "orientation": "M >= 0",
+    "trivial_if_absM_below": 0.0001
+  },
+  "comparison": {
+    "registered_before_statistics": true,
+    "near_zero_distance_threshold": 0.05,
+    "near_zero_note": "Dm2/Dp2 below 0.05 are treated as near-zero: the zero-T quadrature uncertainty propagated into the distances is of order 1e-3, so a relative error against a denominator below 0.05 is not resolvable. Near-zero points keep their absolute difference and are reported separately; the threshold is registered here before any comparison statistic is computed.",
+    "resolved_effect_rule": "a temperature difference is called resolved only when |Delta O| exceeds 3 sigma_quad, where sigma_quad is the standard deviation of the observable over the independent quadrature node sets of the certification stage",
+    "acc_threshold": 0.9,
+    "cross_sections": [
+      0.3,
+      0.6,
+      0.9
+    ],
+    "reference_near_zero": "relative differences use the ZERO-T value as denominator (PLAN Sec. 7.1 writes |O20-Oinf|/|Oinf|)"
+  }
+}
