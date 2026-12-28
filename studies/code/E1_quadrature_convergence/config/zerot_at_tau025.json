@@ -1,0 +1,61 @@
+{
+  "description": "Zero-temperature AT replicon grid at the manuscript tau=0.25, on a subset of the Fig. 6 grid. Production quadrature = frozen scrambled Sobol 1024 nodes (measured: tensor Gauss-Hermite fails to converge for the zero-T map at some points; Sobol 512/1024/2048 agree to <=0.5% in lambda_AT0 and reproduce the limit_zero MC-65536 reference to ~0.3%).",
+  "model": {
+    "m": 1.0,
+    "lam": 0.8,
+    "tau": 0.25
+  },
+  "node": {
+    "kind": "sobol",
+    "n": 1024,
+    "seed": 0
+  },
+  "env_kw": {
+    "n_random": 20
+  },
+  "solver": {
+    "tol": 1e-07,
+    "max_iter": 300,
+    "env_seed": 0,
+    "x0": [
+      0.5,
+      1.2,
+      0.2
+    ]
+  },
+  "grid": {
+    "alpha": [
+      0.3,
+      0.6,
+      0.9,
+      1.2,
+      1.5,
+      1.8
+    ],
+    "dF": [
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+    ],
+    "Delta": [
+      0.4,
+      0.6,
+      0.8,
+      1.0,
+      1.2,
+      1.5
+    ]
+  },
+  "out_tag": "2026-11-18_zerot_at_tau025_sobol1024",
+  "acceptance": {
+    "saddle_residual_max": 1e-07,
+    "note": "a point is reported only with its status; no smoothing, no interpolation, failed nodes are never dropped"
+  }
+}

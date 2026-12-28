@@ -1,0 +1,226 @@
+{
+  "task": "e6_multiclass_geometry",
+  "work_package": "E6",
+  "response_items": [
+    "R1-M4",
+    "R2-Q9"
+  ],
+  "status": "preregistered",
+  "datasets_root": "fig/mnist_fashionmnist_robustness_geometry/data/datasets",
+  "reuse_k10_summary": "fig/mnist_fashionmnist_robustness_geometry/data/summary/summary.csv",
+  "seed_base": "e6_multiclass_geometry_v1",
+  "subsets": {
+    "MNIST": {
+      "K2_E": {
+        "classes": [
+          0,
+          1
+        ],
+        "label": "easy"
+      },
+      "K2_H": {
+        "classes": [
+          4,
+          9
+        ],
+        "label": "hard"
+      },
+      "K3_E": {
+        "classes": [
+          0,
+          1,
+          2
+        ],
+        "label": "easy"
+      },
+      "K3_H": {
+        "classes": [
+          3,
+          5,
+          8
+        ],
+        "label": "hard"
+      },
+      "K5_E": {
+        "classes": [
+          0,
+          1,
+          2,
+          6,
+          7
+        ],
+        "label": "easy"
+      },
+      "K5_H": {
+        "classes": [
+          3,
+          4,
+          5,
+          8,
+          9
+        ],
+        "label": "hard"
+      }
+    }
+  },
+  "margin_base": [
+    0.0,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5
+  ],
+  "margin_refine": {
+    "K2": [
+      3.8,
+      4.2
+    ],
+    "K3": [
+      2.8,
+      3.2
+    ],
+    "K5": [
+      2.3,
+      2.7
+    ]
+  },
+  "model": {
+    "input_dim": 784,
+    "hidden_dim": 256,
+    "embedding_dim": 64,
+    "activation": "relu",
+    "bias": true,
+    "normalize": "l2",
+    "normalize_eps": 1e-12
+  },
+  "loss": {
+    "type": "squared_distance_smooth_hinge",
+    "tau": 0.25,
+    "formula": "mean[ tau * softplus((d_plus - d_minus + dF)/tau) ]"
+  },
+  "training": {
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch_size": 256,
+    "target_steps": 11750,
+    "weight_decay": 0.0,
+    "scheduler": "none",
+    "triplet_sampling": "per-epoch anchor iteration; positive same-class != anchor; negative uniform class from other K-1 then uniform sample; resample every epoch; no hard-negative mining",
+    "use_last_epoch": true,
+    "steps_note": "K=10 原协议 50 epochs x ceil(60000/256)=235 steps = 11750 steps; all K use the same fixed total number of updates"
+  },
+  "classifier": {
+    "type": "linear",
+    "input_dim": 64,
+    "bias": true,
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch_size": 256,
+    "epochs": 100,
+    "weight_decay": 0.0,
+    "frozen_encoder": true,
+    "loss": "cross_entropy"
+  },
+  "perturbation": {
+    "gaussian": {
+      "sigma_image": 0.2,
+      "K": 5,
+      "clip": [
+        0.0,
+        1.0
+      ]
+    },
+    "fgsm": {
+      "eps_image": 0.2,
+      "clip": [
+        0.0,
+        1.0
+      ],
+      "steps": 1,
+      "targeted": false,
+      "loss": "cross_entropy_true_label"
+    }
+  },
+  "seeds": {
+    "primary_repeats": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "extension_repeats": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "extension_rule": "extend if across-seed sd(dF_star) > 0.5 grid steps"
+  },
+  "diagnostics": {
+    "hinge_triplets": 10000,
+    "merge_mmin_threshold": 0.25,
+    "distance_space": "final_64d_l2_normalized_embedding",
+    "float64_accumulation": true
+  },
+  "criteria": {
+    "H1_Dm2_over_bK_min": 0.97,
+    "H2_plateau_margins": [
+      0.0,
+      1.0
+    ],
+    "H2_breakdown_drop": 0.05,
+    "H2_min_margin_for_breakdown": 1.5,
+    "H3_fgsm_budget": 0.2,
+    "H5_max_dF_star_diff_grid": 0.5
+  },
+  "predictions": {
+    "K2": {
+      "bK": 4.0,
+      "dF_star": 4.0,
+      "fgsm_window": [
+        3.0,
+        4.0
+      ],
+      "hinge_cross": 4.0
+    },
+    "K3": {
+      "bK": 3.0,
+      "dF_star": 3.0,
+      "fgsm_window": [
+        2.5,
+        3.0
+      ],
+      "hinge_cross": 3.0
+    },
+    "K5": {
+      "bK": 2.5,
+      "dF_star": 2.5,
+      "fgsm_window": [
+        2.0,
+        2.5
+      ],
+      "hinge_cross": 2.5
+    },
+    "K10": {
+      "bK": 2.2222222222222223,
+      "dF_star": 2.5,
+      "fgsm_window": [
+        2.0
+      ],
+      "hinge_cross": 2.5
+    }
+  },
+  "environment": {
+    "conda_env": "normal",
+    "device": "cpu",
+    "device_note": "CUDA driver unavailable at execution time; CPU-only, recorded honestly",
+    "dtype_training": "float32",
+    "dtype_distance_accumulation": "float64"
+  }
+}

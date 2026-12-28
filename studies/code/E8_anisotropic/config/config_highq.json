@@ -1,0 +1,100 @@
+{
+  "comment": "E8 anisotropic covariance RS. m=1, beta=20, tau=0.25, lam=0.8 baseline (matches main.tex).",
+  "base": {
+    "m": 1.0,
+    "beta": 20.0,
+    "lam": 0.8,
+    "tau": 0.25,
+    "alpha": 0.3,
+    "delta": 0.6
+  },
+  "quadrature": {
+    "n_v": 12,
+    "n_u": 8
+  },
+  "solver": {
+    "tol": 1e-10,
+    "max_iter": 500,
+    "damping": 0.5,
+    "anderson": 5,
+    "multistart": true
+  },
+  "spectral_N": 2000,
+  "dF_grid": [
+    0.0,
+    0.5,
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "special_cases": {
+    "isotropic": {
+      "kind": "isotropic",
+      "delta2": 0.36
+    },
+    "spike_signal": {
+      "kind": "spike_signal",
+      "delta2": 0.36,
+      "c": [
+        0.5,
+        1.0,
+        2.0
+      ]
+    },
+    "spike_orthogonal": {
+      "kind": "spike_orthogonal",
+      "delta2": 0.36,
+      "c": [
+        0.5,
+        1.0,
+        2.0
+      ]
+    },
+    "two_scale": {
+      "kind": "two_scale",
+      "delta2_lo": 0.09,
+      "delta2_hi": 0.63,
+      "frac_hi": 0.5
+    }
+  },
+  "spectral_scan": {
+    "trace_fixed_delta2": 0.36,
+    "powerlaw_gamma": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "signal_angle_frac": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ]
+  },
+  "gauss_fgsm": {
+    "sigma_grid": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "eps_grid": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.3
+    ]
+  },
+  "output": {
+    "tag": "2026-11-19_v2_highq",
+    "data_dir": "../../data/processed/E8_anisotropic",
+    "figure_dir": "../../figure/E8_anisotropic"
+  },
+  "seed": 20261119
+}

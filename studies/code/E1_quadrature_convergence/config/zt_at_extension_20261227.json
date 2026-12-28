@@ -1,0 +1,13 @@
+{
+  "tag": "2026-12-27_zt_at_line_delta15",
+  "inputs": [
+    "2026-12-22_zt_at_line_lowalpha",
+    "2026-12-22_zt_at_line"
+  ],
+  "fallback_grid": "2026-12-22_zt_fine_grid",
+  "delta_max": 1.5,
+  "bisections": 11,
+  "warm_iterations": 50,
+  "polish_evaluations": 30,
+  "workers": 9
+}

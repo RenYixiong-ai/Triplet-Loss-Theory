@@ -1,0 +1,54 @@
+{
+  "description": "Reduced zero-T AT grid (120 points) at tau=0.25 on Fig. 6 axes, with a hard per-point wall-clock cap, run as the guaranteed-complete fallback after the 360-point grid hit pathological high-alpha points. Production quadrature = frozen Sobol 1024.",
+  "model": {
+    "m": 1.0,
+    "lam": 0.8,
+    "tau": 0.25
+  },
+  "node": {
+    "kind": "sobol",
+    "n": 1024,
+    "seed": 0
+  },
+  "env_kw": {
+    "n_random": 20
+  },
+  "solver": {
+    "tol": 1e-07,
+    "max_iter": 250,
+    "env_seed": 0,
+    "x0": [
+      0.5,
+      1.2,
+      0.2
+    ]
+  },
+  "grid": {
+    "alpha": [
+      0.3,
+      0.6,
+      0.9,
+      1.2,
+      1.5,
+      1.8
+    ],
+    "dF": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "Delta": [
+      0.4,
+      0.8,
+      1.2,
+      1.5
+    ]
+  },
+  "out_tag": "2026-11-18_zerot_at_tau025_sobol1024_small",
+  "acceptance": {
+    "saddle_residual_max": 1e-07,
+    "note": "a point is reported only with its status; no smoothing, no interpolation, failed nodes are never dropped"
+  }
+}

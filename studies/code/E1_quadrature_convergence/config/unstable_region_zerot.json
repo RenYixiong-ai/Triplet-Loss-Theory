@@ -1,0 +1,243 @@
+{
+  "description": "R1-M5: zero-T AT unstable region re-computation at tau=0.25 with a battery of numerical methods. Points are on the 2026-11-18 zero-T grid (frozen Sobol 1024 production); negatives and saddle_not_converged cells are the targets.",
+  "model": {
+    "m": 1.0,
+    "lam": 0.8,
+    "tau": 0.25
+  },
+  "reference_data": "data/processed/E1_quadrature_convergence/2026-11-18_zerot_at_tau025_sobol1024/zerot_at_grid.csv",
+  "points": [
+    {
+      "id": "z01",
+      "alpha": 1.8,
+      "dF": 2.5,
+      "Delta": 1.0,
+      "kind": "negative",
+      "lam_ref": -10.639
+    },
+    {
+      "id": "z02",
+      "alpha": 1.8,
+      "dF": 2.0,
+      "Delta": 1.0,
+      "kind": "negative",
+      "lam_ref": -5.774
+    },
+    {
+      "id": "z03",
+      "alpha": 1.8,
+      "dF": 2.0,
+      "Delta": 0.8,
+      "kind": "negative",
+      "lam_ref": -4.895
+    },
+    {
+      "id": "z04",
+      "alpha": 1.8,
+      "dF": 1.5,
+      "Delta": 0.8,
+      "kind": "negative",
+      "lam_ref": -2.549
+    },
+    {
+      "id": "z05",
+      "alpha": 1.2,
+      "dF": 1.5,
+      "Delta": 0.8,
+      "kind": "negative",
+      "lam_ref": -2.309
+    },
+    {
+      "id": "z06",
+      "alpha": 1.5,
+      "dF": 2.0,
+      "Delta": 0.8,
+      "kind": "negative",
+      "lam_ref": -1.895
+    },
+    {
+      "id": "z07",
+      "alpha": 1.2,
+      "dF": 1.0,
+      "Delta": 1.5,
+      "kind": "near_zero",
+      "lam_ref": 0.0128
+    },
+    {
+      "id": "z08",
+      "alpha": 1.5,
+      "dF": 0.0,
+      "Delta": 1.0,
+      "kind": "near_zero",
+      "lam_ref": 0.0358
+    },
+    {
+      "id": "z09",
+      "alpha": 1.5,
+      "dF": 4.5,
+      "Delta": 0.8,
+      "kind": "near_zero",
+      "lam_ref": 0.0404
+    },
+    {
+      "id": "z10",
+      "alpha": 1.5,
+      "dF": 1.5,
+      "Delta": 0.8,
+      "kind": "near_zero",
+      "lam_ref": 0.0545
+    },
+    {
+      "id": "z11",
+      "alpha": 0.3,
+      "dF": 1.0,
+      "Delta": 1.5,
+      "kind": "not_converged",
+      "lam_ref": null
+    },
+    {
+      "id": "z12",
+      "alpha": 0.6,
+      "dF": 2.0,
+      "Delta": 1.5,
+      "kind": "not_converged",
+      "lam_ref": null
+    },
+    {
+      "id": "z13",
+      "alpha": 0.9,
+      "dF": 2.5,
+      "Delta": 1.5,
+      "kind": "not_converged",
+      "lam_ref": null
+    },
+    {
+      "id": "z14",
+      "alpha": 1.2,
+      "dF": 2.0,
+      "Delta": 1.0,
+      "kind": "not_converged",
+      "lam_ref": null
+    },
+    {
+      "id": "z15",
+      "alpha": 1.5,
+      "dF": 1.5,
+      "Delta": 1.2,
+      "kind": "not_converged",
+      "lam_ref": null
+    },
+    {
+      "id": "z16",
+      "alpha": 1.8,
+      "dF": 1.0,
+      "Delta": 1.5,
+      "kind": "not_converged",
+      "lam_ref": null
+    },
+    {
+      "id": "z17",
+      "alpha": 0.6,
+      "dF": 2.5,
+      "Delta": 1.0,
+      "kind": "not_converged",
+      "lam_ref": null
+    },
+    {
+      "id": "z18",
+      "alpha": 1.8,
+      "dF": 1.5,
+      "Delta": 1.2,
+      "kind": "not_converged",
+      "lam_ref": null
+    },
+    {
+      "id": "z19",
+      "alpha": 0.3,
+      "dF": 2.0,
+      "Delta": 0.5,
+      "kind": "control_stable",
+      "lam_ref": 0.9077
+    },
+    {
+      "id": "z20",
+      "alpha": 0.6,
+      "dF": 2.0,
+      "Delta": 0.5,
+      "kind": "control_stable",
+      "lam_ref": 1.212
+    }
+  ],
+  "methods": {
+    "node_ladder": {
+      "sobol": [
+        256,
+        512,
+        1024,
+        2048,
+        4096
+      ],
+      "mc": [
+        4096,
+        16384,
+        65536
+      ],
+      "gh": [
+        8,
+        12
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "envelope_variants": {
+      "impl": [
+        "fast",
+        "heavy"
+      ],
+      "n_random": [
+        20,
+        40
+      ],
+      "env_seed": [
+        0,
+        1,
+        2
+      ]
+    },
+    "solver_variants": {
+      "starts": 5,
+      "damping": [
+        0.5,
+        0.7,
+        1.0
+      ],
+      "anderson": [
+        0,
+        8
+      ],
+      "root": [
+        "scipy_hybr",
+        "scipy_broyden"
+      ]
+    },
+    "continuation": {
+      "note": "2D continuation from stable neighbours along Delta and dF into each hard point"
+    },
+    "at_variants": {
+      "note": "AT Hessian analytic vs finite-difference; branch-choice sensitivity; min_eig certification"
+    },
+    "error_budget": {
+      "note": "1/chi^2, alpha*Delta^4*K_AT, lambda_AT0 with relative errors; longdouble compensated sums; cancellation analysis"
+    }
+  },
+  "acceptance": {
+    "saddle_residual_max": 1e-07,
+    "lambda_abs_tol": 0.05,
+    "lambda_rel_tol": 0.1,
+    "note": "resolved = node-set ladder converged (dlam within tol) AND same sign across >=2 node families AND term-wise error budget allows the sign; else undecided. Failures kept."
+  },
+  "out_tag": "2026-11-19_unstable_zerot"
+}

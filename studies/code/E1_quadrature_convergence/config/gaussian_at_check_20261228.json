@@ -1,0 +1,6 @@
+{
+  "zero": "2026-12-27_zt_at_line_delta15",
+  "finite": "E3_phase_diagram/reference/theory_lines.csv",
+  "comparison": "E2_zero_temperature/fig7_three_way_2026-11-18.csv",
+  "output": "2026-12-28_gaussian_at_check"
+}

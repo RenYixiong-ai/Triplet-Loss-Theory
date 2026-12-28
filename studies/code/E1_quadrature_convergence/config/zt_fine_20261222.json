@@ -1,0 +1,87 @@
+{
+  "description": "Finer zero-temperature AT replicon grid at tau=0.25 (follow-up 2026-12-22): Delta refined to 0.05 spacing (0.40..1.50), dF refined to 0.25 spacing (0.0..4.5), alpha full set. Production quadrature = frozen scrambled Sobol 1024 (seed 0), tol 1e-7, cold multistart per point.",
+  "model": {
+    "m": 1.0,
+    "lam": 0.8,
+    "tau": 0.25
+  },
+  "node": {
+    "kind": "sobol",
+    "n": 1024,
+    "seed": 0
+  },
+  "env_kw": {
+    "n_random": 20
+  },
+  "solver": {
+    "tol": 1e-07,
+    "max_iter": 300,
+    "env_seed": 0,
+    "x0": [
+      0.5,
+      1.2,
+      0.2
+    ]
+  },
+  "grid": {
+    "alpha": [
+      0.3,
+      0.6,
+      0.9,
+      1.2,
+      1.5,
+      1.8
+    ],
+    "dF": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0,
+      3.25,
+      3.5,
+      3.75,
+      4.0,
+      4.25,
+      4.5
+    ],
+    "Delta": [
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.15,
+      1.2,
+      1.25,
+      1.3,
+      1.35,
+      1.4,
+      1.45,
+      1.5
+    ]
+  },
+  "out_tag": "2026-12-22_zt_fine_grid",
+  "acceptance": {
+    "saddle_residual_max": 1e-07,
+    "note": "a point is reported only with its status; no smoothing, no interpolation, failed nodes are never dropped"
+  }
+}

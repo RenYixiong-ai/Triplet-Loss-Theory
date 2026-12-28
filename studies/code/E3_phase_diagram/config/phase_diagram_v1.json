@@ -1,0 +1,258 @@
+{
+  "task": "E3_phase_diagram",
+  "work_package": "E3",
+  "response_items": [
+    "R1-M2",
+    "R1-m13"
+  ],
+  "status": "preregistered",
+  "created": "2026-12-02",
+  "fixed": {
+    "m": 1.0,
+    "lambda": 0.8,
+    "tau": 0.25,
+    "note": "zero-temperature means beta->inf at FIXED tau=0.25, NOT the exact tau->0 hinge. The M=0 (trivial) branch is an exact solution of the continuous equations by the w->-w symmetry; under the frozen-node discretisation we PIN M=0 and solve the (q,chi) subsystem, then compute the alignment stability lambda_align from the envelope Hessian."
+  },
+  "solver": {
+    "tol": 1e-09,
+    "max_iter": 60,
+    "fp_cap": 60,
+    "damping": 1.0,
+    "anderson": 8,
+    "anderson_from": 0.05,
+    "eta_floor": 0.5,
+    "inner": {
+      "n_random": 20,
+      "max_newton": 25,
+      "res_tol": 3e-08,
+      "curv_tol": -1e-10,
+      "env_seed": 0
+    }
+  },
+  "quadrature": {
+    "production": {
+      "kind": "sobol",
+      "n": 16384,
+      "seed": 20260921
+    },
+    "certification": [
+      {
+        "kind": "sobol",
+        "n": 32768,
+        "seed": 20260921
+      },
+      {
+        "kind": "sobol",
+        "n": 16384,
+        "seed": 20260922
+      }
+    ],
+    "policy": "A-plan full-grid re-run: frozen Sobol N=16384, n_random=20, tol=1e-9, line continuation (warm start) to fix the aligned-branch hit rate; certification at N=32768 on representatives; GH does not converge for this kinked integrand"
+  },
+  "grids": {
+    "phase_alpha_Delta": {
+      "alpha": [
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.8,
+        1.2,
+        1.8,
+        2.5
+      ],
+      "Delta": [
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        0.9,
+        1.0,
+        1.1,
+        1.2,
+        1.4
+      ],
+      "dF": [
+        0.5,
+        2.0,
+        4.0
+      ],
+      "purpose": "R1-M2(b1): (alpha,Delta) phase diagram at three margins"
+    },
+    "phase_alpha_dF": {
+      "alpha": [
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.8,
+        1.2,
+        1.8,
+        2.5
+      ],
+      "Delta": [
+        0.6,
+        0.9,
+        1.0
+      ],
+      "dF": [
+        0.0,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        4.0,
+        4.5
+      ],
+      "purpose": "R1-M2(b2): (alpha,dF) phase diagram at three fixed Delta (0.6,0.9,1.0) -> 6 diagrams total with (alpha,Delta) x 3 margins"
+    },
+    "lambda_section": {
+      "alpha": [
+        0.3,
+        0.8,
+        1.2
+      ],
+      "Delta": [
+        0.6,
+        0.9,
+        1.2
+      ],
+      "dF": [
+        2.0
+      ],
+      "lambda": [
+        0.4,
+        0.8,
+        1.6
+      ],
+      "purpose": "R1-M2(b3): role of lambda near the candidate boundary"
+    },
+    "m0_stability": {
+      "alpha": [
+        0.3,
+        0.8,
+        1.2
+      ],
+      "dF": [
+        0.5,
+        2.0,
+        4.0
+      ],
+      "Delta_min": 0.2,
+      "Delta_max": 1.5,
+      "Delta_step": 0.05,
+      "purpose": "R1-M2(a1): sweep Delta to locate lambda_align=1 (the M=0 instability threshold)"
+    },
+    "certify": {
+      "points": [
+        [
+          0.3,
+          0.6,
+          0.0
+        ],
+        [
+          0.3,
+          0.9,
+          2.0
+        ],
+        [
+          1.2,
+          0.6,
+          2.0
+        ],
+        [
+          1.2,
+          1.0,
+          2.0
+        ]
+      ],
+      "purpose": "independent-node-set quadrature certification at representatives"
+    }
+  },
+  "branch": {
+    "trivial_M_tol": 0.0001,
+    "cluster": {
+      "M_atol": 0.005,
+      "q_rtol": 0.05,
+      "chi_rtol": 0.05
+    },
+    "aligned_inits": [
+      "beta20_mapped",
+      "generic",
+      "small",
+      "large",
+      "near_trivial"
+    ],
+    "note": "branch identity by clustering (M,q,chi); trivial = |M| < trivial_M_tol; distinct aligned clusters reported separately with their e0"
+  },
+  "acceptance": {
+    "residual_max": 1e-09,
+    "branch_identity_M_tol": 1e-09,
+    "energy_dominance_requires": "|e0 difference| > 3x per-branch numerical uncertainty (independent-node-set spread)",
+    "lambda_align_sign_requires": "node-set spread smaller than |lambda_align-1|/10 near the threshold"
+  },
+  "reuse": {
+    "finite_T_scan_alpha03": "fig/rs_alpha_0p3/data/rs_alpha_0p3_scan_final.npz",
+    "theory_lines_csv": "fig/gaussian_theory_experiment_comparison/data/theory/theory_lines.csv",
+    "gaussian_summary_csv": "fig/gaussian_theory_experiment_comparison/data/summary/summary.csv",
+    "e1_zerot_at": "data/processed/E1_quadrature_convergence/2026-11-18_zerot_at_tau025_sobol1024",
+    "read_only": true
+  },
+  "reachability": {
+    "points": [
+      {
+        "alpha": 0.3,
+        "Delta": 0.3,
+        "dF": 0.5,
+        "role": "low noise control"
+      },
+      {
+        "alpha": 0.3,
+        "Delta": 0.6,
+        "dF": 0.5,
+        "role": "original Fig.7 region"
+      },
+      {
+        "alpha": 0.3,
+        "Delta": 0.9,
+        "dF": 0.5,
+        "role": "near candidate boundary"
+      },
+      {
+        "alpha": 0.3,
+        "Delta": 1.2,
+        "dF": 0.5,
+        "role": "beyond candidate boundary"
+      },
+      {
+        "alpha": 1.2,
+        "Delta": 0.6,
+        "dF": 0.5,
+        "role": "larger alpha control"
+      },
+      {
+        "alpha": 1.2,
+        "Delta": 1.2,
+        "dF": 0.5,
+        "role": "larger alpha beyond boundary"
+      }
+    ],
+    "N": 500,
+    "n_data": 10,
+    "init": [
+      "random",
+      "weak",
+      "strong"
+    ],
+    "init_scale": 1.0,
+    "adam_lr": 0.001,
+    "adam_steps": 20000,
+    "lbfgs_maxiter": 2000,
+    "note": "weak = 0.1 x class-mean direction, strong = 1.0 x class-mean direction; class-mean init uses the generative-model direction ONLY as a reachability diagnostic, not a fair baseline"
+  },
+  "paths": {
+    "data_root": "data/processed/E3_phase_diagram",
+    "figure_root": "figure/E3_phase_diagram"
+  }
+}

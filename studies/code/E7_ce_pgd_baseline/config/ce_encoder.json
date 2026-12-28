@@ -1,0 +1,41 @@
+{
+  "task": "e7_ce_encoder_baseline",
+  "work_package": "E7",
+  "response_items": [
+    "R1-m14"
+  ],
+  "datasets": [
+    "MNIST",
+    "FashionMNIST"
+  ],
+  "repeats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "seed_base": "mnist_fashionmnist_robustness_geometry_v1",
+  "datasets_root": "fig/mnist_fashionmnist_robustness_geometry/data/datasets",
+  "model": {
+    "input_dim": 784,
+    "hidden_dim": 256,
+    "embedding_dim": 64,
+    "normalize_eps": 1e-12
+  },
+  "training": {
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch_size": 256,
+    "epochs": 50,
+    "weight_decay": 0.0
+  },
+  "output": {
+    "data_dir": "data/processed/E7_ce_pgd_baseline/2026-12-25_r1m14_ce"
+  }
+}

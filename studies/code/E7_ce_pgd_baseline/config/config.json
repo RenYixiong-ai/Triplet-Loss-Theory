@@ -1,0 +1,95 @@
+{
+  "task": "e7_ce_pgd_baseline",
+  "work_package": "E7",
+  "response_items": [
+    "R1-m15"
+  ],
+  "status": "running",
+  "source_readonly": {
+    "continuous_image_raw": "../../../fig/continuous_attack_robustness_geometry/data/raw/image",
+    "note": "fgsm_/gaussian_/pgd_ <dataset>_r<r>_m<m>.npz; per_correct (21 strengths, 10000 samples); strengths arange(0,0.4+eps,0.02) so index 10 == 0.2"
+  },
+  "attack_strengths": {
+    "grid_start": 0.0,
+    "grid_stop": 0.4,
+    "grid_step": 0.02,
+    "eps_target": 0.2,
+    "sigma_target": 0.2,
+    "target_idx": 10
+  },
+  "datasets": [
+    "MNIST",
+    "FashionMNIST"
+  ],
+  "margins": [
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5
+  ],
+  "repeats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "clean_matched": {
+    "note": "margins grouped by clean accuracy; MNIST plateau [0,2], collapse [2.5,4.5]; FashionMNIST plateau [0,1.5], collapse [2,4.5]",
+    "MNIST": {
+      "plateau": [
+        0.0,
+        0.5,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "collapse": [
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ]
+    },
+    "FashionMNIST": {
+      "plateau": [
+        0.0,
+        0.5,
+        1.0,
+        1.5
+      ],
+      "collapse": [
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ]
+    }
+  },
+  "output": {
+    "data_dir": "../../data/processed/E7_ce_pgd_baseline/2026-12-25_r1m15",
+    "figure_dir": "../../figure/E7_ce_pgd_baseline"
+  },
+  "figure": {
+    "filename": "fig_r1m15_clean_matched_E7",
+    "png_dpi": 300,
+    "formats": [
+      "pdf",
+      "png"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "sources": {
+    "comparison": "data/processed/E2_zero_temperature/comparison_recomputed.csv",
+    "ladder": "data/processed/E2_zero_temperature/ladder_summary_2026-11-18.csv",
+    "large_margin": "../fig/rs_zero_temperature_beta_convergence/data/figure_data.npz",
+    "map": "../fig/rs_alpha_0p3/data/rs_alpha_0p3_scan_final.npz",
+    "training": "../fig/gaussian_theory_experiment_comparison/data/summary/summary.csv",
+    "thermal": "../fig/gaussian_theory_experiment_comparison/data/theory/theory_lines.csv",
+    "attack": "../fig/continuous_attack_robustness_geometry/data/summary/gaussian_summary.npz",
+    "attack20": "../fig/continuous_attack_robustness_geometry/data/theory/gaussian_rs_lines.npz",
+    "attack0": "data/processed/E2_zero_temperature/fig8_zeroT_response_2026-11-18.csv",
+    "repeat_check": "data/processed/E2_zero_temperature/2026-11-18_outlier/outlier_df15.csv"
+  },
+  "residual_limit": 1e-10,
+  "sections": [
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7
+  ],
+  "margins": [
+    0,
+    0.5,
+    1.5,
+    2,
+    3,
+    3.5,
+    4.5
+  ],
+  "linear_fill": [
+    {
+      "alpha": 0.3,
+      "Delta": 0.6,
+      "dF": 1.0,
+      "note": "Production solve stops at residual 3.5e-5; fill by linear interpolation between the resolved dF=0.9 and 1.1 points for display."
+    }
+  ],
+  "exclude_runs": [
+    {
+      "alpha": 0.3,
+      "Delta": 0.6,
+      "N": 200,
+      "dF": 0.5,
+      "repeat": 9,
+      "note": "Weakly aligned local minimum near M=0; excluded from the plotted N=200 statistics at this margin."
+    },
+    {
+      "alpha": 0.3,
+      "Delta": 0.6,
+      "N": 200,
+      "dF": 1.0,
+      "repeat": 0,
+      "note": "Weakly aligned local minimum near M=0; excluded from the plotted N=200 statistics at this margin."
+    },
+    {
+      "alpha": 0.3,
+      "Delta": 0.6,
+      "N": 500,
+      "dF": 1.5,
+      "repeat": 7,
+      "note": "Weakly aligned local minimum; excluded from the plotted N=500 statistics at this margin."
+    }
+  ],
+  "tau": 0.25,
+  "m": 1,
+  "lambda": 0.8,
+  "figure_dir": "figure/E2_zero_temperature/2026-12-25_r1_m1",
+  "audit_dir": "data/processed/E2_zero_temperature/2026-12-25_r1_m1",
+  "names": [
+    "fig2_margin_sections_E2",
+    "fig5_temperature_scan_E2",
+    "fig7_gaussian_comparison_E2",
+    "fig8_perturbations_E2"
+  ]
+}

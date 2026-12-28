@@ -1,0 +1,259 @@
+{
+  "description": "C1 / R1-M5(a): independent (non-GH) frozen-node Monte Carlo evaluation of the finite-T inner u-average at beta=20, tau=0.25, work package E1. At each frozen saddle the matched-GH ladder (8,6),(9,4),(9,8),(16,4),(16,8) is compared with three declared independent inner rules: (i) strict matched-Laplace importance sampling (cov_scale=1, the prescribed estimator), (ii) a defensive variant of the same proposal with covariance inflated by cov_scale=3 (same target, consistent estimator, needed because at beta=20 the matched proposal misses secondary target modes), (iii) a direct u~N(0,chi I) Monte Carlo with weight exp(-beta H) and no Laplace centre. Outer v-average = tensor-product GH (n_v=9, the production order), declared: production uses GH in the outer variable, the alternative question is the peaked inner average, and holding the outer rule fixed isolates the inner error (the 9->16 GH columns and the (16,8) saddle solve cover the outer-order effect; v1 tag 2026-11-18_finiteT_indep_mc additionally holds outer-GH-16 inner-MC columns and shows them heavy-tailed). Reference point certified with 3 scrambles + 1 plain-MC node set per rule, 4x-node variance scaling and a fully independent outer-Sobol x inner-Sobol 6-D MC. Optional: finite-T fixed point re-solved with the frozen-MC inner average. No file outside the E1 scope is written.",
+  "model": {
+    "m": 1.0,
+    "beta": 20.0,
+    "lam": 0.8,
+    "tau": 0.25
+  },
+  "production": {
+    "n_v": 9,
+    "n_u": 4
+  },
+  "higher": {
+    "n_v": 16,
+    "n_u": 8
+  },
+  "reference_point": {
+    "alpha": 0.3,
+    "dF": 1.0,
+    "Delta": 0.6,
+    "label": "alpha0p3_dF1p0_D0p6"
+  },
+  "points": [
+    [
+      0.3,
+      2.0,
+      1.2
+    ],
+    [
+      0.3,
+      3.0,
+      1.5
+    ],
+    [
+      0.3,
+      4.0,
+      1.0
+    ],
+    [
+      0.6,
+      2.5,
+      1.2
+    ],
+    [
+      0.9,
+      2.9,
+      1.5
+    ],
+    [
+      1.2,
+      0.7,
+      1.4
+    ],
+    [
+      1.2,
+      2.5,
+      1.2
+    ],
+    [
+      1.5,
+      2.8,
+      1.3
+    ],
+    [
+      1.8,
+      2.3,
+      1.3
+    ],
+    [
+      0.6,
+      1.0,
+      1.5
+    ]
+  ],
+  "gh_ladder": [
+    [
+      8,
+      6
+    ],
+    [
+      9,
+      4
+    ],
+    [
+      9,
+      8
+    ],
+    [
+      16,
+      4
+    ],
+    [
+      16,
+      8
+    ]
+  ],
+  "inner_mc": {
+    "kind": "sobol",
+    "n": 4096,
+    "seeds": [
+      101,
+      202,
+      303
+    ],
+    "plain_seed": 404,
+    "outer_n_v": [
+      9
+    ]
+  },
+  "full_mc": {
+    "enabled": true,
+    "outer_n": 2048,
+    "inner_n": 1024,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "plain_seed": 44,
+    "note": "main-dataset (v2) FULL6D rows were produced with proposal=laplace, cov_scale=3.0 (the leftover-spec bug is fixed in the script AFTER that run; the rows' cov_scale/proposal columns record what was actually used). First-pass tag 2026-11-18_finiteT_indep_mc has the strict c=1 full 6-D MC.",
+    "proposal": "laplace",
+    "cov_scale": 3.0
+  },
+  "solver": {
+    "tol": 1e-10,
+    "max_iter": 600
+  },
+  "chunk": 32,
+  "fixed_point_mc": {
+    "enabled": true,
+    "outer_n_v": 9,
+    "inner_n": 4096,
+    "inner_seed": 7,
+    "tol": 1e-06,
+    "max_iter": 220,
+    "proposal": "laplace",
+    "cov_scale": 3.0,
+    "points": [
+      [
+        0.3,
+        2.0,
+        1.2,
+        [
+          0.2835616,
+          0.36932,
+          0.33539
+        ]
+      ],
+      [
+        0.6,
+        1.0,
+        1.5,
+        [
+          0.2058,
+          0.20838,
+          0.18927
+        ]
+      ],
+      [
+        1.2,
+        0.7,
+        1.4,
+        [
+          0.29221,
+          0.28895,
+          0.27045
+        ]
+      ]
+    ]
+  },
+  "out_tag": "2026-11-18_finiteT_indep_mc_v2",
+  "acceptance": {
+    "note": "every estimator is evaluated at an explicitly recorded frozen saddle; matched GH (9,4)-warmprod must reproduce the production statistics to <1e-9 relative (code-path validation); MC spread is reported as std over the 3 Sobol scrambles (and the plain-MC set is listed separately); failures and NaN are kept as rows"
+  },
+  "variance_scaling": [
+    {
+      "enabled": true,
+      "label": "MCstrict",
+      "proposal": "laplace",
+      "kind": "sobol",
+      "n": 16384,
+      "seeds": [
+        101,
+        202
+      ],
+      "cov_scale": 1.0
+    },
+    {
+      "enabled": true,
+      "label": "MCdef(c=3)",
+      "proposal": "laplace",
+      "kind": "sobol",
+      "n": 16384,
+      "seeds": [
+        101,
+        202
+      ],
+      "cov_scale": 3.0
+    }
+  ],
+  "defensive_mc": {
+    "enabled": true,
+    "kind": "sobol",
+    "n": 4096,
+    "cov_scale": 3.0,
+    "seeds": [
+      101,
+      202,
+      303
+    ],
+    "plain_seed": 404,
+    "outer_n_v": [
+      9
+    ],
+    "note": "defensive proposal N(w*, c^2 H^-1) with c=3; the self-normalised IS weight exp(-psi+|x|^2/2) is unchanged, so the estimator targets the same Boltzmann measure; c was chosen from the reference-point plateau c=2..6 (KAT=3985..3953, lamAT=246.3..246.6)"
+  },
+  "direct_mc": {
+    "enabled": true,
+    "kind": "sobol",
+    "n": 8192,
+    "seeds": [
+      101,
+      202,
+      303
+    ],
+    "plain_seed": 404,
+    "outer_n_v": [
+      9
+    ],
+    "note": "u = sqrt(chi) x directly from N(0, chi I), weight exp(-beta H): no Laplace matching at all"
+  },
+  "plateau": {
+    "source_tag": "2026-11-18_finiteT_indep_mc_v2",
+    "saddle": "gh94",
+    "points": [
+      "ref_alpha0p3_dF1p0_D0p6",
+      "g02_a0.3_dF4.0_D1.0",
+      "g06_a1.2_dF2.5_D1.2",
+      "g07_a1.5_dF2.8_D1.3",
+      "g09_a0.6_dF1.0_D1.5"
+    ],
+    "cov_scales": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      6.0
+    ],
+    "kind": "sobol",
+    "n": 4096,
+    "seeds": [
+      101,
+      202
+    ],
+    "outer_n_v": 9,
+    "proposal": "laplace",
+    "note": "the estimator is converged only if A/KAT/lamAT are flat in c; at the large-Delta points KAT grows with c (1.6e3 -> 3.1e4 for c=3->6 at g02), i.e. the single-Gaussian proposal has not captured the target measure and the inner average is not resolvable by this family of rules"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "task": "e4_supervised_baseline",
+  "work_package": "E4",
+  "response_items": [
+    "R2-Q1",
+    "R1-m16"
+  ],
+  "status": "preregistered",
+  "tag": "2026-11-18_main",
+  "seed_base": "gaussian_theory_experiment_comparison_v1",
+  "seed_base_note": "reuse of the published triplet-run seed derivation (kinds data/test/init) so every supervised run draws the identical triplets, init and test set as the existing 1200 triplet trainings in fig/gaussian_theory_experiment_comparison (read-only reference); this makes the comparison paired at the data level",
+  "data_model": {
+    "x_formula": "x = (m*y/N)*1 + (Delta/sqrt(N))*xi, xi~N(0,I_N), y~Unif{-1,+1}",
+    "triplets": "per mu: xA = +(m*y/N)1 + (Delta/sqrt(N))xiA, xP = +(m*y/N)1 + (Delta/sqrt(N))xiP, xN = -(m*y/N)1 + (Delta/sqrt(N))xiN, all xi independent",
+    "aggregated": "xtilde = (xA+xP-xN)/3  -> mean (m*y/N)*1, noise covariance (Delta^2/(3N)) I  [density alpha, noise Delta/sqrt(3)]",
+    "raw3p": "3P labelled samples per cell: [xA; xP; xN] with labels [y; y; -y]  [density 3 alpha, noise Delta]",
+    "P": "P = round(alpha*N)"
+  },
+  "protocol": {
+    "m": 1.0,
+    "lam": 0.8,
+    "tau_c": 0.25,
+    "kappa": 1.0,
+    "regularizer": "mean loss = (1/n_train) sum_mu loss + (lam/(2*n_train)) ||w||^2, n_train = P (aggregated) or 3P (raw3p); same per-sample convention as the triplet runs (lam ||w||^2 / (2P))",
+    "losses": {
+      "logistic": "loss(y h) = softplus(-y h) = log(1+exp(-y h))",
+      "hinge": "loss(y h) = phi_{tau_c}(kappa - y h) = tau_c * softplus((kappa - y h)/tau_c)"
+    },
+    "orientation": "S_train = sum_j y_j (w . x_j) over the n_train labelled training vectors; flip w if S_train < 0 (training labels only)",
+    "test": "10000 independent inputs per class from the ORIGINAL mixture (noise Delta), same test seed as the triplet runs; aggregated-distribution results (noise Delta/sqrt(3)) are reported analytically and listed separately"
+  },
+  "grid": {
+    "alphas": [
+      0.3,
+      1.2
+    ],
+    "deltas": [
+      0.3,
+      0.6
+    ],
+    "Ns": [
+      100,
+      200,
+      500
+    ],
+    "encodings": [
+      "aggregated",
+      "raw3p"
+    ],
+    "losses": [
+      "logistic",
+      "hinge"
+    ],
+    "repeats": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "kappa_sensitivity": {
+    "kappas": [
+      0.5,
+      2.0
+    ],
+    "cells": [
+      {
+        "alpha": 0.3,
+        "Delta": 0.6,
+        "N": 500
+      }
+    ],
+    "encodings": [
+      "aggregated",
+      "raw3p"
+    ],
+    "losses": [
+      "hinge"
+    ],
+    "repeats": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "model": {
+    "form": "bias-free N -> 1 linear map, scalar tanh embedding (same embedding model as the triplet runs)",
+    "init": "w0 ~ N(0, 1) (init_scale=1), seed kind 'init'"
+  },
+  "training": {
+    "optimizer": "Adam(lr=1e-3, beta=(0.9,0.999), eps=1e-8, max 20000 steps, obj_window=50, obj_tol=1e-9) then L-BFGS-B(maxiter=2000, ftol=1e-14, gtol=1e-10, maxls=40)",
+    "grad_tol": 1e-06,
+    "convergence": "grad_norm_Lsum_rel = ||n_train * grad|| / (1 + ||w||) <= 1e-6",
+    "dtype": "float64",
+    "full_batch": true
+  },
+  "theory": {
+    "rs_fixed_point": "M = (alpha_s/lam)[m A + Delta_s (M/sqrt(Q)) B]; Q = (alpha_s^2/lam^2)[m^2 A^2 + 2 m Delta_s (M/sqrt(Q)) A B + Delta_s^2 B^2] + (alpha_s Delta_s^2/lam^2) C, with v = m M + y Delta_s sqrt(Q) z, z~N(0,1), c = -y ell'(v), A=E[c y], B=E[c z], C=E[c^2]",
+    "rs_params": "aggregated: alpha_s=alpha, Delta_s=Delta/sqrt(3); raw3p: alpha_s=3*alpha, Delta_s=Delta",
+    "acc_formula": "Acc = Phi(m M / (Delta sqrt(Q))) on the ORIGINAL test distribution; aggregated-test listing uses Phi(m M / (Delta_s sqrt(Q)))",
+    "mean_classifier": "w_hat = (1/n_train) sum y_mu x_mu; SNR^2 = alpha_s N m^4 / [m^2(m^2+Delta^2) + N Delta_s^2 Delta^2]; identical estimator for aggregated and raw3p encodings",
+    "oracle": "Phi(m/Delta) (direction known); aggregated-distribution oracle Phi(sqrt(3) m/Delta)",
+    "gh_nodes": 64
+  },
+  "output": {
+    "data_dir": "../../data/processed/E4_supervised_baseline",
+    "figure_dir": "../../figure/E4_supervised_baseline"
+  },
+  "environment": {
+    "conda_env": "normal",
+    "device": "cpu",
+    "device_note": "CPU chosen for protocol parity with the 1200 triplet trainings (float64, numpy)",
+    "dtype": "float64"
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "task": "E5_smoothing_hinge",
+  "work_package": "E5",
+  "response_items": [
+    "R2-Q8",
+    "R2-Q3"
+  ],
+  "status": "preregistered",
+  "created": "2026-11-19",
+  "fixed": {
+    "m": 1.0,
+    "lambda": 0.8,
+    "alpha": 0.3,
+    "note": "zero-T means beta->inf at FIXED tau (E2 convention); tau is a scanned model parameter. The exact hinge (tau=0) is a DIFFERENT model solved separately via env_impl=exact."
+  },
+  "tau_grid": [
+    0.5,
+    0.25,
+    0.1,
+    0.05,
+    0.02
+  ],
+  "solver": {
+    "tol": 1e-10,
+    "max_iter": 200,
+    "damping": 1.0,
+    "anderson": 8,
+    "anderson_from": 0.05,
+    "eta_floor": 0.5,
+    "inner": {
+      "n_random": 20,
+      "max_newton": 25,
+      "res_tol": 3e-08,
+      "curv_tol": -1e-10,
+      "env_seed": 0
+    }
+  },
+  "quadrature": {
+    "production": {
+      "kind": "sobol",
+      "n": 32768,
+      "seed": 20260921
+    },
+    "continuation_accelerator": {
+      "kind": "sobol",
+      "n": 8192,
+      "seed": 20260998,
+      "note": "ACCELERATOR ONLY: for tau<0.25 stages a coarse pre-solve on this node set provides the initial state for the production solve. Final answers always come from the production node set with residual <= 1e-10; the accelerator's own fixed point is never recorded as a result."
+    },
+    "certification": [
+      {
+        "kind": "sobol",
+        "n": 32768,
+        "seed": 20260922
+      },
+      {
+        "kind": "sobol",
+        "n": 32768,
+        "seed": 20260923
+      },
+      {
+        "kind": "mc",
+        "n": 65536,
+        "seed": 11
+      }
+    ],
+    "certification_extra_small_tau": [
+      {
+        "kind": "sobol",
+        "n": 65536,
+        "seed": 20260924
+      }
+    ],
+    "policy": "production node set frozen before the outer iteration; quadrature error measured from INDEPENDENT node sets. At small tau the envelope kink sharpens: the tau<=0.1 rows MUST be re-certified (E5-6); the tau=0.25 acceptance does NOT carry over."
+  },
+  "grids": {
+    "tau_scan": {
+      "alpha": 0.3,
+      "Delta": [
+        0.3,
+        0.6
+      ],
+      "dF": [
+        0.0,
+        0.1,
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        4.5
+      ],
+      "taus": "@tau_grid",
+      "purpose": "R2-Q8-a: beta->inf at each tau on the manuscript grid; dF=4.5 extends the R2-Q3 saturation statement to all tau",
+      "continuation": "per (Delta,dF): tau=0.25 from E2 anchor / beta20 map / generic; tau=0.5 from tau=0.25; tau=0.1 from tau=0.25; tau=0.05 from tau=0.1; tau=0.02 from tau=0.05. Each stage re-checks the residual at the final state; a failed stage never seeds the next."
+    },
+    "exact_hinge": {
+      "alpha": 0.3,
+      "points": [
+        [
+          0.3,
+          0.5
+        ],
+        [
+          0.3,
+          1.0
+        ],
+        [
+          0.3,
+          2.0
+        ],
+        [
+          0.3,
+          4.0
+        ],
+        [
+          0.3,
+          4.5
+        ],
+        [
+          0.6,
+          0.1
+        ],
+        [
+          0.6,
+          0.5
+        ],
+        [
+          0.6,
+          1.0
+        ],
+        [
+          0.6,
+          2.0
+        ],
+        [
+          0.6,
+          4.0
+        ],
+        [
+          0.6,
+          4.5
+        ]
+      ],
+      "note": "tau=0 exact hinge via env_impl=exact; (Delta,dF=0) points are NOT solved (q->0 zero-weight degeneracy, E5-4 lemmas) and are only annotated in tables/figures",
+      "inits": [
+        "generic",
+        "small",
+        "large",
+        "beta20_mapped",
+        "near_trivial"
+      ]
+    },
+    "certify": {
+      "points": [
+        [
+          0.3,
+          0.0,
+          0.3
+        ],
+        [
+          0.6,
+          0.0,
+          0.3
+        ],
+        [
+          0.6,
+          0.5,
+          0.3
+        ],
+        [
+          0.6,
+          4.0,
+          0.3
+        ],
+        [
+          0.3,
+          4.5,
+          0.3
+        ]
+      ],
+      "taus": [
+        0.1,
+        0.05,
+        0.02
+      ],
+      "note": "triples are (Delta,dF,alpha); each (point,tau) re-solved on 3 independent node sets; tau=0.02 (0.6,0,alpha=0.3) and (0.6,4,alpha=0.3) additionally on Sobol N=65536"
+    },
+    "beta_tau_split": {
+      "points": [
+        {
+          "Delta": 0.6,
+          "dF": 0.0,
+          "taus": [
+            0.1,
+            0.05,
+            0.02
+          ]
+        },
+        {
+          "Delta": 0.6,
+          "dF": 0.5,
+          "taus": [
+            0.1,
+            0.05,
+            0.02
+          ]
+        },
+        {
+          "Delta": 0.3,
+          "dF": 0.0,
+          "taus": [
+            0.05
+          ]
+        }
+      ],
+      "betas": [
+        20.0
+      ],
+      "n_v": 10,
+      "n_u": 8,
+      "n_restarts": 20,
+      "restart_seed": 20260921,
+      "purpose": "R2-Q8-c: separate thermal (beta) from smoothing (tau) at small margin; tau=0.25 rows are taken from E2 ladder_summary_2026-11-18.csv"
+    }
+  },
+  "anchors": {
+    "source": "studies/data/processed/E2_zero_temperature/comparison_recomputed.csv",
+    "columns": {
+      "M": "M_inf",
+      "q": "q_inf",
+      "Acc": "Acc_inf",
+      "key": [
+        "alpha",
+        "Delta",
+        "dF"
+      ]
+    },
+    "tolerance": 1e-06,
+    "note": "tau=0.25 rows of the E5 scan must reproduce the E2 zero-T converged values bitwise-ish (E2 cross-check level was ~1e-13; tolerance 1e-6 is the FAIL gate, report exact diffs)"
+  },
+  "reuse": {
+    "beta20_alpha03": "fig/rs_alpha_0p3/data/rs_alpha_0p3_scan_final.npz",
+    "theory_lines_csv": "fig/gaussian_theory_experiment_comparison/data/theory/theory_lines.csv",
+    "historical_read_only": {
+      "tau_scan_dF_line": "theory_reinforcement/data/tau_scan_dF_line.csv",
+      "tau_fine_dF": "theory_reinforcement/data/tau_fine_dF.csv",
+      "tau_beta_grid": "theory_reinforcement/data/tau_beta_grid.csv",
+      "m1_tau_convergence": "limit_zero/data/m1_tau_convergence.csv",
+      "note": "audit-only references (alpha=1, Delta=0.5, beta=20, GH quadrature); never cited as reply evidence without a re-run on the manuscript grid"
+    }
+  },
+  "paths": {
+    "data_root": "data/processed/E5_smoothing_hinge",
+    "figure_root": "figure/E5_smoothing_hinge"
+  },
+  "certify_seed_tag": "2026-11-19_main",
+  "acceptance": {
+    "residual_max": 1e-10,
+    "anchor_tol": 1e-06,
+    "physical": "q >= M^2 - 1e-10 and q > 0 and chi > 0",
+    "dF0_bound": "for dF=0 rows record q / (2*alpha*tau*ln2/lambda) as a diagnostic column (Lemma 2 of e5_dF0_lemmas.md); a ratio > 1 means the tracked RS branch is NOT the smooth global minimizer and is a reportable finding, never a reason to drop the row",
+    "small_tau_cert_note": "per-point cross-node-set spread reported; rows where spread >= discussed effect size are flagged unresolved"
+  }
+}

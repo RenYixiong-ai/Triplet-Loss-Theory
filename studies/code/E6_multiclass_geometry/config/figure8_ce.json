@@ -1,0 +1,26 @@
+{
+  "archive": "../fig/mnist_fashionmnist_robustness_geometry/data",
+  "loaders": "../fig/continuous_attack_robustness_geometry/scripts",
+  "reference": "data/processed/manuscript_revision/2026-12-25_v2/image_pairs.csv",
+  "data": "data/processed/E6_multiclass_geometry/2026-12-25_fig8",
+  "figures": "figure/E6_multiclass_geometry/2026-12-25_fig8_ce",
+  "datasets": [
+    "MNIST",
+    "FashionMNIST"
+  ],
+  "repeats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "agreement_atol": 1e-05,
+  "projection_atol": 1e-11,
+  "ce_baseline": "data/processed/E7_ce_pgd_baseline/2026-12-25_r1m14_ce/ce_baseline_summary.csv"
+}
