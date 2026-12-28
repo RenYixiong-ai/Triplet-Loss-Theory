@@ -2,20 +2,20 @@ import numpy as np
 import math
 from itertools import product
 
-# 激活函数及其导数 
+# 激活函数及其导数
 def Theta(x, a=1e-2):
     y = (x + np.sqrt(x**2 + a))/2
-        
+
     return y
 
 def dTheta(x, a=1e-2):
     dy = (1 + x/np.sqrt(x**2 + a))/2
 
-    return dy 
+    return dy
 
 def ddTheta(x, a=1e-2):
     ddy = a/(2*np.sqrt(x**2 + a)*(x**2 + a))
-        
+
     return ddy
 
 def z(m, delta, M, Q, q, v, u, y):
@@ -42,7 +42,7 @@ def DH(y1, y2, y3, z1, z2, z3, dF):
     D13 = Phi(z1)-Phi(z3)
     inp = D12**2 - D13**2 + dF
 
-    
+
     # 计算H
     H = sigma12 * (1-sigma13) * Theta(inp)
 
@@ -87,14 +87,14 @@ def update_qQM_hat(m, delta, alpha, beta, M, Q, q, dF, v1, u1, v2, u2, v3, u3):
                 (np.sum(H2*np.exp(-beta*H), axis=1) / np.sum(np.exp(-beta*H), axis=1))**2 + \
                 (np.sum(H3*np.exp(-beta*H), axis=1) / np.sum(np.exp(-beta*H), axis=1))**2
                 )
-        
+
         dq0 = alpha*beta*delta**2 / 2 * \
             np.mean(
                 np.sum(
                     (H11 + H22 + H33 - beta * (H1**2 + H2**2 + H3**2))*np.exp(-beta*H)
                     , axis=1) / np.sum(np.exp(-beta*H), axis=1)
                 )
-        
+
         dM0 = alpha*beta*M * \
             np.mean(
                 y1 * (np.sum(H1*np.exp(-beta*H), axis=1) / np.sum(np.exp(-beta*H), axis=1)) +\
@@ -170,7 +170,7 @@ class AdamOptimizer:
             new_params[k] = params[k] + lr_t * m_hat / (np.sqrt(v_hat) + self.eps)
 
         return new_params
-    
+
 def relax(m, delta, alpha, beta, dF, lambda_w, lr=0.01, sample_num=10000, seed=42, max_restart=50, verbose=False):
     np.random.seed(seed)
 
@@ -258,34 +258,23 @@ def relax(m, delta, alpha, beta, dF, lambda_w, lr=0.01, sample_num=10000, seed=4
         np.random.seed(seed + restart_count * 100)
 
 def stable_relax(m, delta, alpha, beta, dF, lambda_w, lr, sample_num, seed, repeat=50, M_threshold=0.01):
-    """
-    重复调用 relax() 多次，筛选非平庸解 (|M|>threshold)，并计算平均。
-    若全部为平庸解，则返回 0。
-    """
-    M_list = []
-    Q_list = []
-    q_list = []
-
+    """Return the first aligned solution, or the last finite trial if none align."""
+    last = None
     for i in range(repeat):
         try:
             Q, q, M = relax(m, delta, alpha, beta, dF, lambda_w, lr, sample_num, seed + i, verbose=True)
-            if abs(M) > M_threshold and not np.isnan(M):
-                print(M)
-                M_list.append(M)
-                Q_list.append(Q)
-                q_list.append(q)
-
-                return Q, q, M
-        except Exception as e:
-            print(f"⚠️ 第 {i+1} 次运行出错: {e}")
+        except (ArithmeticError, ValueError, RuntimeError) as error:
+            print(f"Trial {i + 1} failed: {error}")
             continue
+        if np.isfinite([Q, q, M]).all():
+            last = (Q, q, M)
+            if abs(M) > M_threshold:
+                return last
+    if last is None:
+        raise RuntimeError(f"No finite solution at margin {dF}, delta {delta}, lambda {lambda_w}")
+    print("No aligned solution found. Returning the last finite trial.")
+    return last
 
-    if len(M_list) == 0:
-        print("⚠️ 全部为平庸解 (M≈0)")
-        return Q, q, M
-
-    print(f"✅ 有效解数量: {len(M_list)} / {repeat}")
-    return Q_list, q_list, M_list
 
 def epsilon_g(Q, M, m, delta, dF, sample_num=10000):
     epsi_g = 0
@@ -301,11 +290,11 @@ def epsilon_g(Q, M, m, delta, dF, sample_num=10000):
         D12 = np.sqrt((Phi(z1)-Phi(z2))**2)
         D13 = np.sqrt((Phi(z1)-Phi(z3))**2)
         inp = D12 - D13 + dF
-                  
+
         D_inter += np.mean(D13)/2
         D_intra += np.mean(D12)/2
 
-        L = np.mean(inp) 
+        L = np.mean(inp)
         epsi_g += L/8.0
 
     return epsi_g, D_inter, D_intra
@@ -321,28 +310,29 @@ import hashlib
 import json
 import os
 from multiprocessing import Pool, cpu_count
-import socket
+import argparse
 
 
 
 # -----------------------------
 # 单个任务的计算函数（由子进程执行）
 # -----------------------------
-def run_single_task(dF, delta, epoch, base_seed):
+def run_single_task(dF, delta, epoch, base_seed, lambda_w=0.05):
     """
     并行执行一个 (dF, delta) 的计算，并写入 JSON 文件
     """
     # 每个进程的 seed 不能冲突
-    seed = base_seed + int(epoch + delta * 100000)
+    seed = (base_seed + int(epoch + delta * 100000)) % (2**32 - 10000)
 
     # ====== 进行计算 ======
+    m, alpha, beta, lr, sample_num = 1.0, 2.0, 20.0, 0.01, 400
     Q, q, M = stable_relax(m, delta, alpha, beta, dF, lambda_w, lr, sample_num, seed)
     e_g, D_inter, D_intra = epsilon_g(Q, M, m, delta, dF, sample_num)
     acc_val = 1 - acc(M, m, delta, q)
 
     # ====== 生成文件 hash ======
-    hash_input = f"{dF:.6f}_{delta:.6f}_{k}_{seed}"
-    hash_id = hashlib.sha256(hash_input.encode()).hexdigest()[:9]
+    hash_input = f"{dF:.6f}_{delta:.6f}_{seed}_{lambda_w:.6f}"
+    hash_id = hashlib.sha256(hash_input.encode()).hexdigest()
     json_path = f"./data_M/{hash_id}.json"
 
     # ====== 写入 JSON ======
@@ -351,7 +341,6 @@ def run_single_task(dF, delta, epoch, base_seed):
             "dF": float(dF),
             "delta": float(delta),
             "epoch": int(epoch),
-            "k": k,
             "m": m,
             "alpha": alpha,
             "beta": beta,
@@ -381,42 +370,23 @@ def run_single_task(dF, delta, epoch, base_seed):
 # 主程序：多进程并行
 # -----------------------------
 if __name__ == "__main__":
-
-    # -----------------------------
-    # 超参数设定
-    # -----------------------------
-    m = 1.0
-    alpha = 2.0
-    beta = 20.0
-    lambda_w = 0.05
-    lr = 0.01
-    sample_num = 400
-    k = socket.gethostname()
-    seed = abs(hash(k)) % (2**32)
-
-    if k == "node01": dF = 5.0
-    elif k == "node02": dF = 4.5
-    elif k == "node03": dF = 4.0
-
-
-    # -----------------------------
-    # 扫描区间
-    # -----------------------------
-    epoch_list = np.arange(100)
-    delta_list = np.linspace(0.01, 2.5, 100)
-
-    # 若没有 ./data 则新建
+    parser = argparse.ArgumentParser(description="Scan margin, noise and regularization")
+    parser.add_argument("--lambda-w", nargs="+", type=float, default=[0.05])
+    parser.add_argument("--margin", nargs="+", type=float, default=np.linspace(0.01, 5.0, 20).tolist())
+    parser.add_argument("--delta", nargs="+", type=float, default=np.linspace(0.01, 2.5, 100).tolist())
+    parser.add_argument("--repeats", type=int, default=100)
+    parser.add_argument("--jobs", type=int, default=cpu_count())
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    if args.jobs < 1 or args.repeats < 1:
+        parser.error("jobs and repeats must be positive")
+    count = len(args.margin) * len(args.delta) * args.repeats * len(args.lambda_w)
+    print(f"Tasks: {count}")
+    if args.dry_run:
+        raise SystemExit(0)
     os.makedirs("./data_M", exist_ok=True)
-
-    # 产生所有任务参数组合
-    tasks = [(dF, delta, epoch, seed) for epoch, delta in product(epoch_list, delta_list)]
-
-    print(f"启动并行任务，共 {len(tasks)} 个任务，使用 {cpu_count()} 个 CPU 核心")
-
-    # 创建进程池
-    with Pool(cpu_count()) as pool:
-        results = pool.starmap(run_single_task, tasks)
-
-    # 汇总打印
-    for dF, delta, e_g, d_g, acc_val, path in results:
-        print(f"[DONE] dF={dF:.3f}, delta={delta:.3f}  → saved: {path}")
+    tasks = product(args.margin, args.delta, range(args.repeats), [args.seed], args.lambda_w)
+    with Pool(min(count, args.jobs)) as pool:
+        for dF, delta, e_g, D_inter, D_intra, acc_val, path in pool.starmap(run_single_task, tasks):
+            print(f"[DONE] dF={dF:.3f}, delta={delta:.3f} saved to {path}")

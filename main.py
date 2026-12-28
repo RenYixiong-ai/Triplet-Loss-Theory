@@ -40,8 +40,9 @@ def main(
     lr=1e-3,
     max_samples_per_class=1000,
     data_root="./data",
-    save_root="/data/MFL/runs",
-    datatype="MNIST"
+    save_root="./runs",
+    datatype="MNIST",
+    repeat_times=0,
 ):
     # ========= 参数打包并哈希化 =========
     args = dict(
@@ -51,7 +52,9 @@ def main(
         dF=dF,
         embedding_dim=embedding_dim,
         lr=lr,
-        max_samples_per_class=max_samples_per_class
+        max_samples_per_class=max_samples_per_class,
+        repeat_times=repeat_times,
+        datatype=datatype,
     )
     hash_str = get_hash_from_args(args)
     save_path = os.path.join(os.path.join(save_root, datatype), hash_str)
@@ -181,7 +184,6 @@ def main(
     return results
 
 def run_experiment(args, gpu_id):
-    os.environ["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
     print(f"[PID {os.getpid()}] Visible GPU = {gpu_id}, params = {args}")
 
     device = torch.device(f"cuda:{gpu_id}" if torch.cuda.is_available() else "cpu")
@@ -189,30 +191,38 @@ def run_experiment(args, gpu_id):
     return main(**args)
 
 if __name__ == "__main__":
-    # ======== 定义搜索空间 ========
+    import argparse
+    parser = argparse.ArgumentParser(description="Triplet embedding training grid")
+    parser.add_argument("--dry-run", action="store_true", help="Print the grid size without downloading data or training")
+    parser.add_argument("--dataset", nargs="+", choices=["MNIST", "FashionMNIST", "CIFAR10"],
+                        default=["CIFAR10", "FashionMNIST", "MNIST"])
+    parser.add_argument("--margin", nargs="+", type=float, default=np.round(np.arange(0.1, 5.0, 0.1), 2).tolist())
+    parser.add_argument("--repeat", nargs="+", type=int, default=[6, 7, 8])
+    parser.add_argument("--epochs", type=int, default=200)
+    parser.add_argument("--jobs", type=int, default=10)
+    options = parser.parse_args()
+    if options.jobs < 1 or options.epochs < 1:
+        parser.error("jobs and epochs must be positive")
     param_grid = {
-        # "num_epochs": [10, 20, 40],
-        # "distance_fn": ["cosine", "euclidean"],
-        # "batch_size": [64, 128],
-        # "dF": np.round(np.arange(0.1, 5.1, 0.1), 2).tolist(),  
-        # "embedding_dim": [32, 64, 128],
-        # "lr": [1e-3],
-        # "max_samples_per_class": [1000],
-        "num_epochs": [200],
+        "num_epochs": [options.epochs],
         "distance_fn": ["euclidean"],
         "batch_size": [64],
-        "dF": np.round(np.arange(0.1, 2.2, 0.1), 2).tolist(),  
+        "dF": options.margin,
         "embedding_dim": [64],
         "lr": [0.001],
         "max_samples_per_class": [1000],
-        "datatype": ["CIFAR10"],
-        "save_root": ["./runs/CIFAR10"],
+        "datatype": options.dataset,
+        "save_root": ["./runs"],
+        "repeat_times": options.repeat,
     }
     mp.set_start_method("spawn", force=True)
 
     keys, values = zip(*param_grid.items())
     param_combinations = [dict(zip(keys, v)) for v in itertools.product(*values)]
     print(f"[INFO] Total experiments to run: {len(param_combinations)}")
+
+    if options.dry_run:
+        raise SystemExit(0)
 
     # ======== 检测 GPU 数量 ========
     num_gpus = torch.cuda.device_count()
@@ -227,17 +237,19 @@ if __name__ == "__main__":
     print(gpu_assignments)
 
     # ======== 启动并行任务 ========
-    n_jobs = min(len(param_combinations), 10)
+    n_jobs = min(len(param_combinations), options.jobs)
     print(f"[INFO] Launching {n_jobs} parallel processes")
     processes = []
     for args, gpu_id in zip(param_combinations, gpu_assignments):
-        
+
         # 如果当前运行的进程数达到上限 → 等待其中一个结束
         while len(processes) >= n_jobs:
             for p in processes:
                 if not p.is_alive():   # 发现有进程结束
                     p.join()
                     processes.remove(p)
+                    if p.exitcode:
+                        raise SystemExit(p.exitcode)
             time.sleep(0.1)  # 避免忙等
 
         # 创建并启动新进程
@@ -248,5 +260,5 @@ if __name__ == "__main__":
     # 等全部任务结束
     for p in processes:
         p.join()
-
-
+    if any(p.exitcode for p in processes):
+        raise SystemExit(1)

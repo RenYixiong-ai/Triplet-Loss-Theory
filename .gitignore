@@ -17,3 +17,22 @@ __pycache__
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+.venv/
+.env
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+*.pt
+*.pth
+/data_M/
+/studies/figure/
+**/logs/
+**/tmp/
+**/output/
+**/figures/
+**/checkpoints/
+/Fig-alpha-lambda.*
+/build/
+
+# Versioned plot inputs only
+!/reference/**

@@ -26,7 +26,7 @@ for file_name in os.listdir(theory_phase_path):
         except:
             print(f"Error File: {file_path}")
             continue
-        
+
         dF    = data["params"]["dF"]
         delta = data["params"]["delta"]
         acc   = data["results"]["acc"]
@@ -39,7 +39,7 @@ theory_phase_df = pd.DataFrame(theory_phase_records, columns=["dF", "delta", "ac
 df_mean = theory_phase_df.groupby(["dF", "delta"]).mean().reset_index()
 
 
-cm = 1 / 2.54 
+cm = 1 / 2.54
 
 fig, axes = plt.subplots(
     1, 3,
@@ -90,8 +90,12 @@ sc = axB.imshow(
     interpolation="nearest",
 )
 
-axB.plot([0.0, 4.0], [0.2, 1.0], color="red", linewidth=1.2)
-axB.plot([4.0, 5.0], [1.0, 1.0], color="red", linewidth=1.2)
+# Derive the labelled accuracy contour from the same grid as the heatmap.
+accuracy = grid_from("acc")
+if np.nanmin(accuracy) < 0.90 < np.nanmax(accuracy):
+    cs = axB.contour(dF_vals, delta_vals, accuracy, levels=[0.90],
+                     colors="red", linewidths=1.2)
+    axB.clabel(cs, fmt="%.2f", fontsize=7, inline=True)
 
 axB.set_xlim(0, 4.5)
 axB.set_xticks(x_ticks)
