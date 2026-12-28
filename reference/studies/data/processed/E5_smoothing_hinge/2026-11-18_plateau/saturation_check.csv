@@ -1,0 +1,8 @@
+quantity,value,note
+max_abs_dAcc_4.0_vs_4.5,0.00020271955788175866,max over the Delta grid; accuracy plateau
+max_abs_dDm2_4.0_vs_4.5,0.0070992177946578305,max over the Delta grid; D_-^2 plateau
+max_abs_dDp2_4.0_vs_4.5,0.0071203475711502096,max over the Delta grid; D_+^2 plateau
+max_abs_dAcc_3.8_vs_4.5,0.00045168114543092663,saturation not yet reached at dF=3.8
+max_abs_dDm2_3.8_vs_4.5,0.014778113028447226,saturation not yet reached at dF=3.8
+Dm2_max_at_4.0,2.21276817822893,x = d+ - d- + dF > 4 - max_Dm2 > 2 at dF=4
+smoothing_correction_per_triplet_upper_bound,0.0001964266167215508,tau*exp(-x/tau) with x = dF - Dm2 (worst Delta row)
